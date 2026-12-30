@@ -1,0 +1,88 @@
+Doing expand get, insert and prove unique annotations... No change.
+Doing simplify (non-expanded game)... No change.
+Doing expand... No change.
+Doing remove assignments of findcond... No change.
+Doing simplify... Run simplify 1 time(s). Fixpoint reached.
+No change.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proof of (one-session) secrecy of priorMessageKey failed:
+  priorMessageKey is not defined only by restrictions or assignments.
+Trying equivalence prf(mac)... Transf. OK Proba. computed Transf. done Succeeded.
+Doing simplify (non-expanded game)... Done.
+Doing expand... Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Run simplify 1 time(s). Fixpoint reached.
+No change.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proved one-session secrecy of priorMessageKey
+Proved secrecy of priorMessageKey
+===================== Proof starts =======================
+Initial state
+Game 1 is
+     init() :=
+     state <-R chain;
+     priorMessageKey: chain <- mac(state, dataTag);
+     return(mac(state, advanceTag))
+
+
+Applying equivalence prf(mac) [probability prfAdv(time_1, 2)]
+  - Equivalence prf(mac) with variables: state -> k
+yields
+
+Game 2 is
+     init() :=
+     priorMessageKey: chain <- (x_O: label <- dataTag; {5}find [unique]  else r <-R chain; r);
+     return((x_O_1: label <- advanceTag; {11}if defined(x_O, r) && {12}(x_O_1 = x_O) then r else r_1 <-R chain; r_1))
+
+
+Applying simplify (non-expanded game)
+  - Simplification pass
+    - Find at 5 removed (else branch kept if any)
+    - Replaced (x_O_1 = x_O) with false at 12
+    - Remove branch 1 in find at 11
+    - Find at 11 removed (else branch kept if any)
+yields
+
+Game 3 is
+     init() :=
+     priorMessageKey: chain <- (x_O: label <- dataTag; r <-R chain; r);
+     return((x_O_1: label <- advanceTag; r_1 <-R chain; r_1))
+
+
+Applying expand
+  - Expand if/find/let
+yields
+
+Game 4 is
+     init() :=
+     x_O: label <- dataTag;
+     r <-R chain;
+     priorMessageKey: chain <- r;
+     x_O_1: label <- advanceTag;
+     r_1 <-R chain;
+     return(r_1)
+
+
+Applying remove assignments of findcond
+  - Remove assignments on x_O (definition removed, all usages removed)
+  - Remove assignments on x_O_1 (definition removed, all usages removed)
+yields
+
+Game 5 is
+     init() :=
+     r <-R chain;
+     priorMessageKey: chain <- r;
+     r_1 <-R chain;
+     return(r_1)
+
+
+Proved secrecy of priorMessageKey in game 5
+Adv[Game 1: secrecy of priorMessageKey] <= 2 * prfAdv(time_1, 2) + Adv[Game 5: secrecy of priorMessageKey]
+Adv[Game 5: secrecy of priorMessageKey] <= 0
+RESULT Proved secrecy of priorMessageKey up to probability 2 * prfAdv(time_1, 2)
+RESULT time_1 = time
+All queries proved.

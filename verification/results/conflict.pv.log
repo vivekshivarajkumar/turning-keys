@@ -1,0 +1,135 @@
+Process 0 (that is, the initial process):
+{1}!
+{2}new e: sk;
+{3}new m: sk;
+{4}new prev: bitstring;
+{5}new left: bitstring;
+{6}new right: bitstring;
+{7}new view: bitstring;
+{8}new other: bitstring;
+{9}let a: pk = pub(e) in
+{10}let b: pk = pub(m) in
+{11}let d: bitstring = grant(a,b,prev,left,view) in
+{12}let alt: bitstring = grant(a,b,prev,right,other) in
+{13}out(net, (a,b,prev,d,alt));
+(
+    {14}event issued(d);
+    {15}out(net, (signed(d,e),signed(d,m)));
+    {16}in(net, permit: bool);
+    {17}if (permit = true) then
+    {18}event issued(alt);
+    {19}out(net, (signed(alt,e),signed(alt,m)))
+) | (
+    {20}in(net, (x: bitstring,y: bitstring));
+    {21}let first: bitstring = check(x,a) in
+    {22}if (first = check(y,b)) then
+    {23}let grant(=a,=b,=prev,r: bitstring,h: bitstring) = first in
+    {24}event kept(first);
+    {25}in(net, (s: bitstring,t: bitstring));
+    {26}let second: bitstring = check(s,a) in
+    {27}if (second = check(t,b)) then
+    {28}let grant(=a,=b,=prev,r2: bitstring,h2: bitstring) = second in
+    {29}if (first = second) then
+        {30}event duplicate(first)
+    else
+        {31}event frozen(first,second)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}!
+{2}new e: sk;
+{3}new m: sk;
+{4}new prev: bitstring;
+{5}new left: bitstring;
+{6}new right: bitstring;
+{7}new view: bitstring;
+{8}new other: bitstring;
+{10}let b: pk = pub(m) in
+{9}let a: pk = pub(e) in
+{12}let alt: bitstring = grant(a,b,prev,right,other) in
+{11}let d: bitstring = grant(a,b,prev,left,view) in
+{13}out(net, (a,b,prev,d,alt));
+(
+    {14}event issued(d);
+    {15}out(net, (signed(d,e),signed(d,m)));
+    {16}in(net, permit: bool);
+    {17}if (permit = true) then
+    {18}event issued(alt);
+    {19}out(net, (signed(alt,e),signed(alt,m)))
+) | (
+    {20}in(net, (x: bitstring,y: bitstring));
+    {21}let first: bitstring = check(x,a) in
+    {22}if (first = check(y,b)) then
+    {23}let grant(=a,=b,=prev,r: bitstring,h: bitstring) = first in
+    {24}event kept(first);
+    {25}in(net, (s: bitstring,t: bitstring));
+    {26}let second: bitstring = check(s,a) in
+    {27}if (second = check(t,b)) then
+    {28}let grant(=a,=b,=prev,r2: bitstring,h2: bitstring) = second in
+    {29}if (first = second) then
+        {30}event duplicate(first)
+    else
+        {31}event frozen(first,second)
+)
+
+-- Query event(frozen(x_1,y_1)) ==> event(issued(x_1)) && event(issued(y_1)) && event(kept(x_1)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(frozen(x_1,y_1)) ==> event(issued(x_1)) && event(issued(y_1)) && event(kept(x_1))
+goal reachable: b-event(kept(grant(pub(e_1),pub(m_1),prev_1,right_1,other_1))) && b-event(issued(grant(pub(e_1),pub(m_1),prev_1,right_1,other_1))) && b-event(issued(grant(pub(e_1),pub(m_1),prev_1,left_1,view_1))) -> event(frozen(grant(pub(e_1),pub(m_1),prev_1,right_1,other_1),grant(pub(e_1),pub(m_1),prev_1,left_1,view_1)))
+Abbreviations:
+e_1 = e[!1 = @sid]
+m_1 = m[!1 = @sid]
+prev_1 = prev[!1 = @sid]
+right_1 = right[!1 = @sid]
+other_1 = other[!1 = @sid]
+left_1 = left[!1 = @sid]
+view_1 = view[!1 = @sid]
+goal reachable: b-event(issued(grant(pub(e_1),pub(m_1),prev_1,right_1,other_1))) && b-event(kept(grant(pub(e_1),pub(m_1),prev_1,left_1,view_1))) && b-event(issued(grant(pub(e_1),pub(m_1),prev_1,left_1,view_1))) -> event(frozen(grant(pub(e_1),pub(m_1),prev_1,left_1,view_1),grant(pub(e_1),pub(m_1),prev_1,right_1,other_1)))
+Abbreviations:
+e_1 = e[!1 = @sid]
+m_1 = m[!1 = @sid]
+prev_1 = prev[!1 = @sid]
+left_1 = left[!1 = @sid]
+view_1 = view[!1 = @sid]
+right_1 = right[!1 = @sid]
+other_1 = other[!1 = @sid]
+RESULT event(frozen(x_1,y_1)) ==> event(issued(x_1)) && event(issued(y_1)) && event(kept(x_1)) is true.
+-- Query not event(frozen(x_1,x_1)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not event(frozen(x_1,x_1))
+RESULT not event(frozen(x_1,x_1)) is true.
+-- Query event(duplicate(x_1)) ==> event(kept(x_1)) && event(issued(x_1)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(duplicate(x_1)) ==> event(kept(x_1)) && event(issued(x_1))
+goal reachable: b-event(kept(grant(pub(e_1),pub(m_1),prev_1,right_1,other_1))) && b-event(issued(grant(pub(e_1),pub(m_1),prev_1,right_1,other_1))) && b-event(issued(grant(pub(e_1),pub(m_1),prev_1,left_1,view_1))) -> event(duplicate(grant(pub(e_1),pub(m_1),prev_1,right_1,other_1)))
+Abbreviations:
+e_1 = e[!1 = @sid]
+m_1 = m[!1 = @sid]
+prev_1 = prev[!1 = @sid]
+right_1 = right[!1 = @sid]
+other_1 = other[!1 = @sid]
+left_1 = left[!1 = @sid]
+view_1 = view[!1 = @sid]
+goal reachable: b-event(kept(grant(pub(e_1),pub(m_1),prev_1,left_1,view_1))) && b-event(issued(grant(pub(e_1),pub(m_1),prev_1,left_1,view_1))) -> event(duplicate(grant(pub(e_1),pub(m_1),prev_1,left_1,view_1)))
+Abbreviations:
+e_1 = e[!1 = @sid]
+m_1 = m[!1 = @sid]
+prev_1 = prev[!1 = @sid]
+left_1 = left[!1 = @sid]
+view_1 = view[!1 = @sid]
+RESULT event(duplicate(x_1)) ==> event(kept(x_1)) && event(issued(x_1)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query event(frozen(x_1,y_1)) ==> event(issued(x_1)) && event(issued(y_1)) && event(kept(x_1)) is true.
+
+Query not event(frozen(x_1,x_1)) is true.
+
+Query event(duplicate(x_1)) ==> event(kept(x_1)) && event(issued(x_1)) is true.
+
+--------------------------------------------------------------
+

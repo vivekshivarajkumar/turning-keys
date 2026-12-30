@@ -1,0 +1,164 @@
+Doing expand get, insert and prove unique annotations... No change.
+Doing simplify (non-expanded game)... No change.
+Doing expand... Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Run simplify 1 time(s). Fixpoint reached.
+No change.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proof of (one-session) secrecy of freshInput failed:
+  freshInput is not defined only by restrictions or assignments.
+Trying equivalence ind_cpa(encap)... Transf. OK Proba. computed Transf. done Succeeded.
+Doing simplify (non-expanded game)... Applied collision r <-R seed; forall Y: pub; return((pk(r) = Y)) <=(pkey)=> return(false) if Y independent-of r with r -> s_1, Y -> pkgen2(s_1[ri]) Probability: pkey * N * N
+No change.
+Doing expand... Applied collision r <-R seed; forall Y: pub; return((pk(r) = Y)) <=(pkey)=> return(false) if Y independent-of r with r -> s_1, Y -> pkgen2(s_1[i2_1]) Probability: pkey * N * N
+Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Run simplify 2 time(s). Fixpoint reached.
+Done.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... Done.
+Doing merge branches... No change.
+Proved one-session secrecy of freshInput
+Proved secrecy of freshInput
+===================== Proof starts =======================
+Initial state
+Game 1 is
+     foreach i <= N do
+     start() :=
+     s <-R seed;
+     p: pub <- pk(s);
+  {8}let both(freshInput: contribution, ct: capsule) = (pk_1: pub <- p; kseed <-R encapseed; encap_r(pk_1, kseed)) in
+     return(p, ct)
+
+
+Applying expand
+  - Expand if/find/let
+    - Simplify pattern both(freshInput: contribution, ct: capsule) (bijective tuple expanded) at 8
+yields
+
+Game 2 is
+     foreach i <= N do
+     start() :=
+     s <-R seed;
+     p: pub <- pk(s);
+     pk_1: pub <- p;
+     kseed <-R encapseed;
+     v_3: pairout <- encap_r(pk_1, kseed);
+     ct: capsule <- 2-proj-both(v_3);
+     freshInput: contribution <- 1-proj-both(v_3);
+     return(p, ct)
+
+
+Applying remove assignments of findcond
+  - Remove assignments on pk_1 (definition removed, all usages removed)
+yields
+
+Game 3 is
+     foreach i <= N do
+     start() :=
+     s <-R seed;
+     p: pub <- pk(s);
+     kseed <-R encapseed;
+     v_3: pairout <- encap_r(p, kseed);
+     ct: capsule <- 2-proj-both(v_3);
+     freshInput: contribution <- 1-proj-both(v_3);
+     return(p, ct)
+
+
+Applying equivalence ind_cpa(encap) [probability adv(time_1, N, N)]
+  - Equivalence ind_cpa(encap) with variables: kseed -> kseed_1, s -> seed_1
+yields
+
+Game 4 is
+     foreach i <= N do
+     start() :=
+     s_1 <-R seed;
+     p: pub <- pkgen2(s_1);
+     kseed_1 <-R encapseed;
+     k1 <-R contribution;
+     v_3: pairout <- (pk_R: pub <- p; {14}find u = ri <= N suchthat defined(s_1[ri]) && (pk_R = pkgen2(s_1[ri])) then both(k1, 2-proj-both(encap_r2(pk_R, kseed_1))) else encap_r(pk_R, kseed_1));
+     ct: capsule <- 2-proj-both(v_3);
+     freshInput: contribution <- 1-proj-both(v_3);
+     return(p, ct)
+
+
+Applying expand [probability N^2 * pkey]
+  - Expand if/find/let
+    - Remove else branch of find at 14
+    - A single branch always succeeds in find at 14
+yields
+
+Game 5 is
+     foreach i <= N do
+     start() :=
+     s_1 <-R seed;
+     p: pub <- pkgen2(s_1);
+     kseed_1 <-R encapseed;
+     k1 <-R contribution;
+     pk_R: pub <- p;
+     v_3: pairout <- both(k1, 2-proj-both(encap_r2(pk_R, kseed_1)));
+     ct: capsule <- 2-proj-both(v_3);
+     freshInput: contribution <- 1-proj-both(v_3);
+     return(p, ct)
+
+
+Applying remove assignments of findcond
+  - Remove assignments on pk_R (definition removed, all usages removed)
+yields
+
+Game 6 is
+     foreach i <= N do
+     start() :=
+     s_1 <-R seed;
+     p: pub <- pkgen2(s_1);
+     kseed_1 <-R encapseed;
+     k1 <-R contribution;
+     v_3: pairout <- both(k1, 2-proj-both(encap_r2(p, kseed_1)));
+     ct: capsule <- {21}2-proj-both(v_3);
+     freshInput: contribution <- {25}1-proj-both(v_3);
+     return(p, ct)
+
+
+Applying simplify
+  - Simplification pass
+    - Replaced 2-proj-both(v_3) with 2-proj-both(encap_r2(p, kseed_1)) at 21
+    - Replaced 1-proj-both(v_3) with k1 at 25
+yields
+
+Game 7 is
+     foreach i <= N do
+     start() :=
+     s_1 <-R seed;
+     p: pub <- pkgen2(s_1);
+     kseed_1 <-R encapseed;
+     k1 <-R contribution;
+     v_3: pairout <- both(k1, 2-proj-both(encap_r2(p, kseed_1)));
+     ct: capsule <- 2-proj-both(encap_r2(p, kseed_1));
+     freshInput: contribution <- k1;
+     return(p, ct)
+
+
+Applying SA rename new without array accesses and remove assignments of findcond
+  - Remove assignments on v_3 (definition removed, all usages removed)
+yields
+
+Game 8 is
+     foreach i <= N do
+     start() :=
+     s_1 <-R seed;
+     p: pub <- pkgen2(s_1);
+     kseed_1 <-R encapseed;
+     k1 <-R contribution;
+     ct: capsule <- 2-proj-both(encap_r2(p, kseed_1));
+     freshInput: contribution <- k1;
+     return(p, ct)
+
+
+Proved secrecy of freshInput in game 8
+Adv[Game 1: secrecy of freshInput] <= 2 * N^2 * pkey + 2 * adv(time_1, N, N) + Adv[Game 8: secrecy of freshInput]
+Adv[Game 8: secrecy of freshInput] <= 0
+RESULT Proved secrecy of freshInput up to probability 2 * N^2 * pkey + 2 * adv(time_1, N, N)
+RESULT time_1 = time + time(context for game 3) = N * time(2-proj-both) + N * time(1-proj-both) + time
+All queries proved.

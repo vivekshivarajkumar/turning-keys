@@ -1,0 +1,42 @@
+(* Same check, alternate reduction order. *)
+(* Turning Keys 1.6: authenticated recovery records for one pinned
+   membership incarnation. A body is the injectively encoded signing input,
+   including label, signer, revision and application binding. A verifier
+   accepts only when both signatures check on the same body. The caller
+   checks term order and membership. No uniqueness of delivery is assumed. *)
+param Ns,Nv.
+type seedE [large,fixed].
+type seedM [large,fixed].
+type publicE [bounded].
+type publicM [bounded].
+type privateE [bounded].
+type privateM [bounded].
+type signatureE [bounded].
+type signatureM [bounded].
+type body [bounded].
+proba pe. proba pcE. proba pm. proba pcM.
+expand UF_CMA_proba_signature(seedM,publicM,privateM,body,signatureM,skM,pkM,signM,checkM,pm,pcM).
+expand UF_CMA_det_signature(seedE,publicE,privateE,body,signatureE,skE,pkE,signE,checkE,pe,pcE).
+
+channel init,keys,issue,record,receive,done.
+event authorized(body).
+event accepted(body).
+query b:body; event(accepted(b)) ==> event(authorized(b)).
+
+process
+ in(init,());
+ new a:seedE; new b:seedM;
+ let x=skE(a) in let y=skM(b) in
+ let p=pkE(a) in let q=pkM(b) in
+ out(keys,(p,q));
+ ((! i<=Ns
+   in(issue,m:body);
+   event authorized(m);
+   out(record,(m,signE(m,x),signM(m,y))))
+ |
+  (! j<=Nv
+   in(receive,(z:body,e:signatureE,d:signatureM));
+   if checkE(z,p,e) then
+   if checkM(z,q,d) then
+   event accepted(z);
+   out(done,())))

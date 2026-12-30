@@ -1,0 +1,333 @@
+Doing expand get, insert and prove unique annotations... No change.
+Doing simplify (non-expanded game)... No change.
+Doing expand... Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Run simplify 1 time(s). Fixpoint reached.
+No change.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proof of forall r: nonce; inj-event(authenticated(r)) ==> inj-event(answered(r)) failed:
+  Found authenticated(z) at 76
+  but could not prove inj-event(answered(r))
+Trying equivalence uf_cma(signM)... Failed.
+Trying equivalence uf_cma(signE)... Failed.
+Doing remove assignments of binder y... Done.
+Doing remove assignments of binder q... Done.
+Trying equivalence uf_cma(signM) with r_1, b... Transf. OK Proba. computed Transf. done Succeeded.
+Doing simplify (non-expanded game)... No change.
+Doing expand... Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Doing global dependency analysis on z inside simplify... At 48, returned message z depends on z.
+No change
+Doing global dependency analysis on z inside simplify... At 48, returned message z depends on z.
+No change
+Run simplify 2 time(s). Fixpoint reached.
+Done.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Eliminated collisions between z and z Probability: 0.5 / |nonce| * Nv * Nv
+Proved query forall r: nonce; inj-event(authenticated(r)) ==> inj-event(answered(r)) up to probability 0.5 * Nv^2 / |nonce|
+===================== Proof starts =======================
+Initial state
+Game 1 is
+     init() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     y: privateM <- skM(b);
+     p: publicE <- pkE(a);
+     q: publicM <- pkM(b);
+     return(p, q);
+     ((
+       foreach i <= Ns do
+       request(r: nonce) :=
+       m: body <- auth(service, owner, r);
+       event answered(r);
+       return(signE(m, x), (m_1: body <- m; sk: privateM <- y; r_1 <-R sign_seed; sign_r(m_1, sk, r_1)))
+     ) | (
+       foreach j <= Nv do
+       beginAuth() :=
+       z <-R nonce;
+       return(z);
+       finish(e: signatureE, d: signatureM) :=
+       if checkE(auth(service, owner, z), p, e) then
+       if checkM(auth(service, owner, z), q, d) then
+       event authenticated(z);
+       return()
+     ))
+
+
+Applying expand
+  - Expand if/find/let
+yields
+
+Game 2 is
+     init() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     y: privateM <- skM(b);
+     p: publicE <- pkE(a);
+     q: publicM <- pkM(b);
+     return(p, q);
+     ((
+       foreach i <= Ns do
+       request(r: nonce) :=
+       m: body <- auth(service, owner, r);
+       event answered(r);
+       m_1: body <- m;
+       sk: privateM <- y;
+       r_1 <-R sign_seed;
+       return(signE(m, x), sign_r(m_1, sk, r_1))
+     ) | (
+       foreach j <= Nv do
+       beginAuth() :=
+       z <-R nonce;
+       return(z);
+       finish(e: signatureE, d: signatureM) :=
+       if checkE(auth(service, owner, z), p, e) then
+       if checkM(auth(service, owner, z), q, d) then
+       event authenticated(z);
+       return()
+     ))
+
+
+Applying remove assignments of findcond
+  - Remove assignments on m_1 (definition removed, all usages removed)
+  - Remove assignments on sk (definition removed, all usages removed)
+yields
+
+Game 3 is
+     init() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     y: privateM <- skM(b);
+     p: publicE <- pkE(a);
+     q: publicM <- pkM(b);
+     return(p, q);
+     ((
+       foreach i <= Ns do
+       request(r: nonce) :=
+       m: body <- auth(service, owner, r);
+       event answered(r);
+       r_1 <-R sign_seed;
+       return(signE(m, x), sign_r(m, y, r_1))
+     ) | (
+       foreach j <= Nv do
+       beginAuth() :=
+       z <-R nonce;
+       return(z);
+       finish(e: signatureE, d: signatureM) :=
+       if checkE(auth(service, owner, z), p, e) then
+       if checkM(auth(service, owner, z), q, d) then
+       event authenticated(z);
+       return()
+     ))
+
+
+Applying remove assignments of binder y
+  - Remove assignments on y (definition removed, all usages removed)
+yields
+
+Game 4 is
+     init() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     p: publicE <- pkE(a);
+     q: publicM <- pkM(b);
+     return(p, q);
+     ((
+       foreach i <= Ns do
+       request(r: nonce) :=
+       m: body <- auth(service, owner, r);
+       event answered(r);
+       r_1 <-R sign_seed;
+       return(signE(m, x), sign_r(m, skM(b), r_1))
+     ) | (
+       foreach j <= Nv do
+       beginAuth() :=
+       z <-R nonce;
+       return(z);
+       finish(e: signatureE, d: signatureM) :=
+       if checkE(auth(service, owner, z), p, e) then
+       if checkM(auth(service, owner, z), q, d) then
+       event authenticated(z);
+       return()
+     ))
+
+
+Applying remove assignments of binder q
+  - Remove assignments on q (definition removed, all usages removed)
+yields
+
+Game 5 is
+     init() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     p: publicE <- pkE(a);
+     return(p, pkM(b));
+     ((
+       foreach i <= Ns do
+       request(r: nonce) :=
+       m: body <- auth(service, owner, r);
+       event answered(r);
+       r_1 <-R sign_seed;
+       return(signE(m, x), sign_r(m, skM(b), r_1))
+     ) | (
+       foreach j <= Nv do
+       beginAuth() :=
+       z <-R nonce;
+       return(z);
+       finish(e: signatureE, d: signatureM) :=
+       if checkE(auth(service, owner, z), p, e) then
+       if checkM(auth(service, owner, z), pkM(b), d) then
+       event authenticated(z);
+       return()
+     ))
+
+
+Applying equivalence uf_cma(signM) with r_1, b [probability pm(time_1, Ns)]
+  - Equivalence uf_cma(signM) with variables: b -> r_2, r_1 -> r2
+yields
+
+Game 6 is
+     init() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     p: publicE <- pkE(a);
+     return(p, pkgen2_1(b));
+     ((
+       foreach i <= Ns do
+       request(r: nonce) :=
+       m: body <- auth(service, owner, r);
+       event answered(r);
+       r_1 <-R sign_seed;
+       return(signE(m, x), (x_1: body <- m; sign_r2(x_1, skgen2_1(b), r_1)))
+     ) | (
+       foreach j <= Nv do
+       beginAuth() :=
+       z <-R nonce;
+       return(z);
+       finish(e: signatureE, d: signatureM) :=
+       if checkE(auth(service, owner, z), p, e) then
+ {64}  if (m1: body <- auth(service, owner, z); si1: signatureM <- d; find u = ri <= Ns suchthat defined(x_1[ri]) && (m1 = x_1[ri]) && check2_1(m1, pkgen2_1(b), si1) then true else false) then
+       event authenticated(z);
+       return()
+     ))
+
+
+Applying expand
+  - Expand if/find/let
+    - Test at 64 always false
+    - Test at 64 always true
+yields
+
+Game 7 is
+     init() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     p: publicE <- pkE(a);
+     return(p, pkgen2_1(b));
+     ((
+       foreach i <= Ns do
+       request(r: nonce) :=
+       m: body <- auth(service, owner, r);
+       event answered(r);
+       r_1 <-R sign_seed;
+       x_1: body <- m;
+       return(signE(m, x), sign_r2(x_1, skgen2_1(b), r_1))
+     ) | (
+       foreach j <= Nv do
+       beginAuth() :=
+       z <-R nonce;
+       return(z);
+       finish(e: signatureE, d: signatureM) :=
+       if checkE(auth(service, owner, z), p, e) then
+       m1: body <- auth(service, owner, z);
+       si1: signatureM <- d;
+       find u = ri <= Ns suchthat defined(x_1[ri]) && (m1 = x_1[ri]) && check2_1(m1, pkgen2_1(b), si1) then
+       event authenticated(z);
+       return()
+     ))
+
+
+Applying remove assignments of findcond
+  - Remove assignments on si1 (definition removed, all usages removed)
+  - Remove assignments on x_1 (definition removed, all usages removed)
+yields
+
+Game 8 is
+     init() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     p: publicE <- pkE(a);
+     return(p, pkgen2_1(b));
+     ((
+       foreach i <= Ns do
+       request(r: nonce) :=
+       m: body <- auth(service, owner, r);
+       event answered(r);
+       r_1 <-R sign_seed;
+       return(signE(m, x), sign_r2(m, skgen2_1(b), r_1))
+     ) | (
+       foreach j <= Nv do
+       beginAuth() :=
+       z <-R nonce;
+       return(z);
+       finish(e: signatureE, d: signatureM) :=
+       if checkE(auth(service, owner, z), p, e) then
+       m1: body <- auth(service, owner, z);
+ {67}  find u = ri <= Ns suchthat defined(m[ri], r_1[ri]) && {70}((m1 = m[ri]) && check2_1(m1, pkgen2_1(b), d)) then
+       event authenticated(z);
+       return()
+     ))
+
+
+Applying simplify
+  - Simplification pass
+    - Replaced ((m1 = m[ri]) && check2_1(m1, pkgen2_1(b), d)) with ((z = r[ri]) && check2_1(m1, pkgen2_1(b), d)) at 70
+    - Replaced defined condition m[ri], r_1[ri] with r[ri] in find at 67
+yields
+
+Game 9 is
+     init() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     p: publicE <- pkE(a);
+     return(p, pkgen2_1(b));
+     ((
+       foreach i <= Ns do
+       request(r: nonce) :=
+       m: body <- auth(service, owner, r);
+       event answered(r);
+       r_1 <-R sign_seed;
+       return(signE(m, x), sign_r2(m, skgen2_1(b), r_1))
+     ) | (
+       foreach j <= Nv do
+       beginAuth() :=
+       z <-R nonce;
+       return(z);
+       finish(e: signatureE, d: signatureM) :=
+       if checkE(auth(service, owner, z), p, e) then
+       m1: body <- auth(service, owner, z);
+       find u = ri <= Ns suchthat defined(r[ri]) && (z = r[ri]) && check2_1(m1, pkgen2_1(b), d) then
+       event authenticated(z);
+       return()
+     ))
+
+
+Proved forall r: nonce; inj-event(authenticated(r)) ==> inj-event(answered(r)) in game 9 up to probability 0.5 * Nv^2 / |nonce|
+Adv[Game 1: forall r: nonce; inj-event(authenticated(r)) ==> inj-event(answered(r))] <= pm(time_1, Ns) + Adv[Game 9: forall r: nonce; inj-event(authenticated(r)) ==> inj-event(answered(r))]
+Adv[Game 9: forall r: nonce; inj-event(authenticated(r)) ==> inj-event(answered(r))] <= 0.5 * Nv^2 / |nonce|
+RESULT Proved forall r: nonce; inj-event(authenticated(r)) ==> inj-event(answered(r)) up to probability pm(time_1, Ns) + 0.5 * Nv^2 / |nonce|
+RESULT time_1 = time(skE) + time(pkE) + (Ns + 2 * Nv) * time(auth) + Ns * time(([1,Ns])) + Ns * time(signE) + Nv * time(checkE) + Nv * time(([1,Nv])) + time + (Nv - 1) * time(checkM)
+All queries proved.

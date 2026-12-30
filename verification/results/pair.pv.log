@@ -1,0 +1,116 @@
+Process 0 (that is, the initial process):
+{1}!
+{2}new a: signing;
+{3}new am: signing;
+{4}new b: signing;
+{5}new bm: signing;
+{6}new epA: bitstring;
+{7}new epB: bitstring;
+{8}new epoch: bitstring;
+{9}let ea: card = pk(a) in
+{10}let ma: card = pk(am) in
+{11}let eb: card = pk(b) in
+{12}let mb: card = pk(bm) in
+{13}let oa: bitstring = offer(eb,mb,epA,epoch) in
+{14}let ob: bitstring = offer(ea,ma,epB,epoch) in
+{15}out(net, (ea,ma,eb,mb,epoch));
+(
+    {16}event made(ea,ma,oa);
+    {17}out(net, (sign(oa,a),sign(oa,am)))
+) | (
+    {18}event made(eb,mb,ob);
+    {19}out(net, (sign(ob,b),sign(ob,bm)))
+) | (
+    {20}in(net, (u: bitstring,v: bitstring));
+    {21}let r: bitstring = check(u,ea) in
+    {22}if (r = check(v,ma)) then
+    {23}let offer(=eb,=mb,x: bitstring,=epoch) = r in
+    {24}event attached(ea,ma,r);
+    {25}in(net, (s: bitstring,t: bitstring));
+    {26}let w: bitstring = check(s,eb) in
+    {27}if (w = check(t,mb)) then
+    {28}let offer(=ea,=ma,y: bitstring,=epoch) = w in
+    {29}event attached(eb,mb,w);
+    {30}event connected(x,y)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}!
+{2}new a: signing;
+{3}new am: signing;
+{4}new b: signing;
+{5}new bm: signing;
+{6}new epA: bitstring;
+{7}new epB: bitstring;
+{8}new epoch: bitstring;
+{12}let mb: card = pk(bm) in
+{11}let eb: card = pk(b) in
+{10}let ma: card = pk(am) in
+{9}let ea: card = pk(a) in
+{15}out(net, (ea,ma,eb,mb,epoch));
+(
+    {13}let oa: bitstring = offer(eb,mb,epA,epoch) in
+    {16}event made(ea,ma,oa);
+    {17}out(net, (sign(oa,a),sign(oa,am)))
+) | (
+    {14}let ob: bitstring = offer(ea,ma,epB,epoch) in
+    {18}event made(eb,mb,ob);
+    {19}out(net, (sign(ob,b),sign(ob,bm)))
+) | (
+    {20}in(net, (u: bitstring,v: bitstring));
+    {21}let r: bitstring = check(u,ea) in
+    {22}if (r = check(v,ma)) then
+    {23}let offer(=eb,=mb,x: bitstring,=epoch) = r in
+    {24}event attached(ea,ma,r);
+    {25}in(net, (s: bitstring,t: bitstring));
+    {26}let w: bitstring = check(s,eb) in
+    {27}if (w = check(t,mb)) then
+    {28}let offer(=ea,=ma,y: bitstring,=epoch) = w in
+    {29}event attached(eb,mb,w);
+    {30}event connected(x,y)
+)
+
+-- Query inj-event(attached(a_1,b_1,m)) ==> inj-event(made(a_1,b_1,m)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query inj-event(attached(a_1,b_1,m)) ==> inj-event(made(a_1,b_1,m))
+goal reachable: b-inj-event(made(pk(b_1),pk(bm_1),offer(pk(a_1),pk(am_1),epB_1,epoch_1)),@occ18_1) && b-inj-event(made(pk(a_1),pk(am_1),offer(pk(b_1),pk(bm_1),epA_1,epoch_1)),@occ16_1) -> inj-event(attached(pk(b_1),pk(bm_1),offer(pk(a_1),pk(am_1),epB_1,epoch_1)),@occ29_1)
+The 1st, 2nd hypotheses occur strictly before the conclusion.
+Abbreviations:
+b_1 = b[!1 = @sid]
+bm_1 = bm[!1 = @sid]
+a_1 = a[!1 = @sid]
+am_1 = am[!1 = @sid]
+epB_1 = epB[!1 = @sid]
+epoch_1 = epoch[!1 = @sid]
+epA_1 = epA[!1 = @sid]
+@occ29_1 = @occ29[t = sign(offer(pk(a_1),pk(am_1),epB_1,epoch_1),bm_1),s = sign(offer(pk(a_1),pk(am_1),epB_1,epoch_1),b_1),v = sign(offer(pk(b_1),pk(bm_1),epA_1,epoch_1),am_1),u = sign(offer(pk(b_1),pk(bm_1),epA_1,epoch_1),a_1),!1 = @sid]
+@occ18_1 = @occ18[!1 = @sid]
+@occ16_1 = @occ16[!1 = @sid]
+goal reachable: b-inj-event(made(pk(a_1),pk(am_1),offer(pk(b_1),pk(bm_1),epA_1,epoch_1)),@occ16_1) -> inj-event(attached(pk(a_1),pk(am_1),offer(pk(b_1),pk(bm_1),epA_1,epoch_1)),@occ24_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+a_1 = a[!1 = @sid]
+am_1 = am[!1 = @sid]
+b_1 = b[!1 = @sid]
+bm_1 = bm[!1 = @sid]
+epA_1 = epA[!1 = @sid]
+epoch_1 = epoch[!1 = @sid]
+@occ24_1 = @occ24[v = sign(offer(pk(b_1),pk(bm_1),epA_1,epoch_1),am_1),u = sign(offer(pk(b_1),pk(bm_1),epA_1,epoch_1),a_1),!1 = @sid]
+@occ16_1 = @occ16[!1 = @sid]
+RESULT inj-event(attached(a_1,b_1,m)) ==> inj-event(made(a_1,b_1,m)) is true.
+-- Query not event(connected(x_1,x_1)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not event(connected(x_1,x_1))
+RESULT not event(connected(x_1,x_1)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query inj-event(attached(a_1,b_1,m)) ==> inj-event(made(a_1,b_1,m)) is true.
+
+Query not event(connected(x_1,x_1)) is true.
+
+--------------------------------------------------------------
+

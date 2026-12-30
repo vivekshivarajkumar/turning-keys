@@ -1,0 +1,35 @@
+(* Two directions have different contact comparisons. The model assumes
+   a local comparison with a trusted QR value. A remote receipt is public. *)
+free wire:channel.
+type sk.
+type pk.
+fun pub(sk):pk.
+fun contact(pk,pk,pk,pk):bitstring [data].
+fun digest(bitstring):bitstring.
+fun qr(bitstring,bitstring):bitstring [data].
+fun sign(bitstring,sk):bitstring.
+reduc forall b:bitstring,k:sk; verify(sign(b,k),pub(k))=b.
+event issued(bitstring).
+event scanned(bitstring).
+event marked(bitstring).
+query x:bitstring; inj-event(marked(x)) ==> inj-event(issued(x)).
+query x:bitstring; inj-event(marked(x)) ==> inj-event(scanned(x)).
+process
+ ! (
+ new ea:sk;new ma:sk;new eb:sk;new mb:sk;
+ new local:channel;
+ let subject=contact(pub(ea),pub(ma),pub(eb),pub(mb)) in
+ let reverse=contact(pub(eb),pub(mb),pub(ea),pub(ma)) in
+ out(wire,(subject,reverse,sign(reverse,mb)));
+ (
+ (let attestation=sign(subject,ma) in event issued(subject);
+  out(wire,attestation);out(local,sign(qr(subject,digest(attestation)),ea)))
+ |
+ (in(wire,remoteReceipt:bitstring);
+  in(wire,candidate:bitstring);
+  if verify(candidate,pub(ma))=subject then
+  in(local,code:bitstring);
+  event scanned(subject);
+  if verify(code,pub(ea))=qr(subject,digest(candidate)) then
+  event marked(subject))
+ ))

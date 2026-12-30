@@ -1,0 +1,90 @@
+Process 0 (that is, the initial process):
+{1}!
+{2}new ea: sk;
+{3}new ma: sk;
+{4}new eb: sk;
+{5}new mb: sk;
+{6}new local: channel;
+{7}let subject: bitstring = contact(pub(ea),pub(ma),pub(eb),pub(mb)) in
+{8}let reverse: bitstring = contact(pub(eb),pub(mb),pub(ea),pub(ma)) in
+{9}out(wire, (subject,reverse,sign(reverse,mb)));
+(
+    {10}let attestation: bitstring = sign(subject,ma) in
+    {11}event issued(subject);
+    {12}out(wire, attestation);
+    {13}out(local, sign(qr(subject,digest(attestation)),ea))
+) | (
+    {14}in(wire, remoteReceipt: bitstring);
+    {15}in(wire, candidate: bitstring);
+    {16}if (verify(candidate,pub(ma)) = subject) then
+    {17}in(local, code: bitstring);
+    {18}event scanned(subject);
+    {19}if (verify(code,pub(ea)) = qr(subject,digest(candidate))) then
+    {20}event marked(subject)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}!
+{2}new ea: sk;
+{3}new ma: sk;
+{4}new eb: sk;
+{5}new mb: sk;
+{6}new local: channel;
+{8}let reverse: bitstring = contact(pub(eb),pub(mb),pub(ea),pub(ma)) in
+{7}let subject: bitstring = contact(pub(ea),pub(ma),pub(eb),pub(mb)) in
+{9}out(wire, (subject,reverse,sign(reverse,mb)));
+(
+    {11}event issued(subject);
+    {10}let attestation: bitstring = sign(subject,ma) in
+    {12}out(wire, attestation);
+    {13}out(local, sign(qr(subject,digest(attestation)),ea))
+) | (
+    {14}in(wire, remoteReceipt: bitstring);
+    {15}in(wire, candidate: bitstring);
+    {16}if (verify(candidate,pub(ma)) = subject) then
+    {17}in(local, code: bitstring);
+    {18}event scanned(subject);
+    {19}if (verify(code,pub(ea)) = qr(subject,digest(candidate))) then
+    {20}event marked(subject)
+)
+
+-- Query inj-event(marked(x)) ==> inj-event(issued(x)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query inj-event(marked(x)) ==> inj-event(issued(x))
+goal reachable: b-inj-event(issued(contact(pub(ea_1),pub(ma_1),pub(eb_1),pub(mb_1))),@occ11_1) && attacker(remoteReceipt_1) -> inj-event(marked(contact(pub(ea_1),pub(ma_1),pub(eb_1),pub(mb_1))),@occ20_1)
+The 1st hypothesis occurs strictly before the conclusion.
+The 2nd hypothesis occurs before the conclusion.
+Abbreviations:
+ea_1 = ea[!1 = @sid]
+ma_1 = ma[!1 = @sid]
+eb_1 = eb[!1 = @sid]
+mb_1 = mb[!1 = @sid]
+@occ20_1 = @occ20[code = sign(qr(contact(pub(ea_1),pub(ma_1),pub(eb_1),pub(mb_1)),digest(sign(contact(pub(ea_1),pub(ma_1),pub(eb_1),pub(mb_1)),ma_1))),ea_1),candidate = sign(contact(pub(ea_1),pub(ma_1),pub(eb_1),pub(mb_1)),ma_1),remoteReceipt = remoteReceipt_1,!1 = @sid]
+@occ11_1 = @occ11[!1 = @sid]
+RESULT inj-event(marked(x)) ==> inj-event(issued(x)) is true.
+-- Query inj-event(marked(x)) ==> inj-event(scanned(x)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query inj-event(marked(x)) ==> inj-event(scanned(x))
+goal reachable: b-inj-event(scanned(contact(pub(ea_1),pub(ma_1),pub(eb_1),pub(mb_1))),@occ18_1) && attacker(remoteReceipt_1) -> inj-event(marked(contact(pub(ea_1),pub(ma_1),pub(eb_1),pub(mb_1))),@occ20_2)
+The 1st hypothesis occurs strictly before the conclusion.
+The 2nd hypothesis occurs before the conclusion.
+Abbreviations:
+ea_1 = ea[!1 = @sid]
+ma_1 = ma[!1 = @sid]
+eb_1 = eb[!1 = @sid]
+mb_1 = mb[!1 = @sid]
+@occ20_2 = @occ20_1[code = sign(qr(contact(pub(ea_1),pub(ma_1),pub(eb_1),pub(mb_1)),digest(sign(contact(pub(ea_1),pub(ma_1),pub(eb_1),pub(mb_1)),ma_1))),ea_1),candidate = sign(contact(pub(ea_1),pub(ma_1),pub(eb_1),pub(mb_1)),ma_1),remoteReceipt = remoteReceipt_1,!1 = @sid]
+@occ18_1 = @occ18[code = sign(qr(contact(pub(ea_1),pub(ma_1),pub(eb_1),pub(mb_1)),digest(sign(contact(pub(ea_1),pub(ma_1),pub(eb_1),pub(mb_1)),ma_1))),ea_1),candidate = sign(contact(pub(ea_1),pub(ma_1),pub(eb_1),pub(mb_1)),ma_1),remoteReceipt = remoteReceipt_1,!1 = @sid]
+RESULT inj-event(marked(x)) ==> inj-event(scanned(x)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query inj-event(marked(x)) ==> inj-event(issued(x)) is true.
+
+Query inj-event(marked(x)) ==> inj-event(scanned(x)) is true.
+
+--------------------------------------------------------------
+

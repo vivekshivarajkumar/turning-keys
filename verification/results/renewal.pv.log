@@ -1,0 +1,147 @@
+Process 0 (that is, the initial process):
+{1}!
+{2}new old: bitstring;
+{3}new a: bitstring;
+{4}new b: bitstring;
+{5}new turn: turnkey;
+{6}new headerKey: bitstring;
+{7}new coin: bitstring;
+{8}let ad: bitstring = context(a,b,capsule(pk(turn),coin)) in
+{9}let chain: bitstring = root(old,shared(pk(turn),coin),ad) in
+{10}out(net, (old,a,b,pk(turn)));
+(
+    {11}event issued(ad,text);
+    {12}event issued(ad,media);
+    {13}event issued(ad,quiet);
+    {14}out(net, (protected(capsule(pk(turn),coin),headerKey,(a,b)),protected(text,messageKey(chain),ad),protected(media,messageKey(step(chain)),ad),protected(quiet,messageKey(step(step(chain))),ad)))
+) | (
+    {15}in(net, (header: bitstring,x: bitstring,y: bitstring,z: bitstring));
+    {16}let c: bitstring = read(header,headerKey,(a,b)) in
+    {17}let head: bitstring = context(a,b,c) in
+    {18}let rx: bitstring = root(old,unpack(c,turn),head) in
+    {19}let t: bitstring = read(x,messageKey(rx),head) in
+    {20}let m: bitstring = read(y,messageKey(step(rx)),head) in
+    {21}let q: bitstring = read(z,messageKey(step(step(rx))),head) in
+    {22}event opened(head,t);
+    {23}event opened(head,m);
+    {24}event opened(head,q);
+    {25}event durable(head);
+    {26}event ack(head)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}!
+{2}new old: bitstring;
+{3}new a: bitstring;
+{4}new b: bitstring;
+{5}new turn: turnkey;
+{6}new headerKey: bitstring;
+{7}new coin: bitstring;
+{10}out(net, (old,a,b,pk(turn)));
+(
+    {8}let ad: bitstring = context(a,b,capsule(pk(turn),coin)) in
+    {11}event issued(ad,text);
+    {12}event issued(ad,media);
+    {13}event issued(ad,quiet);
+    {9}let chain: bitstring = root(old,shared(pk(turn),coin),ad) in
+    {14}out(net, (protected(capsule(pk(turn),coin),headerKey,(a,b)),protected(text,messageKey(chain),ad),protected(media,messageKey(step(chain)),ad),protected(quiet,messageKey(step(step(chain))),ad)))
+) | (
+    {15}in(net, (header: bitstring,x: bitstring,y: bitstring,z: bitstring));
+    {16}let c: bitstring = read(header,headerKey,(a,b)) in
+    {17}let head: bitstring = context(a,b,c) in
+    {18}let rx: bitstring = root(old,unpack(c,turn),head) in
+    {19}let t: bitstring = read(x,messageKey(rx),head) in
+    {20}let m: bitstring = read(y,messageKey(step(rx)),head) in
+    {21}let q: bitstring = read(z,messageKey(step(step(rx))),head) in
+    {22}event opened(head,t);
+    {23}event opened(head,m);
+    {24}event opened(head,q);
+    {25}event durable(head);
+    {26}event ack(head)
+)
+
+-- Query not attacker(text[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(text[])
+RESULT not attacker(text[]) is true.
+-- Query not attacker(media[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(media[])
+RESULT not attacker(media[]) is true.
+-- Query inj-event(opened(x_1,y_1)) ==> inj-event(issued(x_1,y_1)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 159 rules (32 with conclusion selected). Queue: 23 rules.
+Starting query inj-event(opened(x_1,y_1)) ==> inj-event(issued(x_1,y_1))
+goal reachable: b-inj-event(issued(context(a_1,b_1,capsule(pk(turn_1),coin_1)),quiet[]),@occ13_1) && b-inj-event(issued(context(a_1,b_1,capsule(pk(turn_1),coin_1)),media[]),@occ12_1) && b-inj-event(issued(context(a_1,b_1,capsule(pk(turn_1),coin_1)),text[]),@occ11_1) -> inj-event(opened(context(a_1,b_1,capsule(pk(turn_1),coin_1)),quiet[]),@occ24_1)
+The 1st, 2nd, 3rd hypotheses occur strictly before the conclusion.
+Abbreviations:
+a_1 = a[!1 = @sid]
+b_1 = b[!1 = @sid]
+turn_1 = turn[!1 = @sid]
+coin_1 = coin[!1 = @sid]
+old_1 = old[!1 = @sid]
+headerKey_1 = headerKey[!1 = @sid]
+@occ24_1 = @occ24[z = protected(quiet[],messageKey(step(step(root(old_1,shared(pk(turn_1),coin_1),context(a_1,b_1,capsule(pk(turn_1),coin_1)))))),context(a_1,b_1,capsule(pk(turn_1),coin_1))),y = protected(media[],messageKey(step(root(old_1,shared(pk(turn_1),coin_1),context(a_1,b_1,capsule(pk(turn_1),coin_1))))),context(a_1,b_1,capsule(pk(turn_1),coin_1))),x = protected(text[],messageKey(root(old_1,shared(pk(turn_1),coin_1),context(a_1,b_1,capsule(pk(turn_1),coin_1)))),context(a_1,b_1,capsule(pk(turn_1),coin_1))),header = protected(capsule(pk(turn_1),coin_1),headerKey_1,(a_1,b_1)),!1 = @sid]
+@occ13_1 = @occ13[!1 = @sid]
+@occ12_1 = @occ12[!1 = @sid]
+@occ11_1 = @occ11[!1 = @sid]
+goal reachable: b-inj-event(issued(context(a_1,b_1,capsule(pk(turn_1),coin_1)),quiet[]),@occ13_1) && b-inj-event(issued(context(a_1,b_1,capsule(pk(turn_1),coin_1)),media[]),@occ12_1) && b-inj-event(issued(context(a_1,b_1,capsule(pk(turn_1),coin_1)),text[]),@occ11_1) -> inj-event(opened(context(a_1,b_1,capsule(pk(turn_1),coin_1)),media[]),@occ23_1)
+The 1st, 2nd, 3rd hypotheses occur strictly before the conclusion.
+Abbreviations:
+a_1 = a[!1 = @sid]
+b_1 = b[!1 = @sid]
+turn_1 = turn[!1 = @sid]
+coin_1 = coin[!1 = @sid]
+old_1 = old[!1 = @sid]
+headerKey_1 = headerKey[!1 = @sid]
+@occ23_1 = @occ23[z = protected(quiet[],messageKey(step(step(root(old_1,shared(pk(turn_1),coin_1),context(a_1,b_1,capsule(pk(turn_1),coin_1)))))),context(a_1,b_1,capsule(pk(turn_1),coin_1))),y = protected(media[],messageKey(step(root(old_1,shared(pk(turn_1),coin_1),context(a_1,b_1,capsule(pk(turn_1),coin_1))))),context(a_1,b_1,capsule(pk(turn_1),coin_1))),x = protected(text[],messageKey(root(old_1,shared(pk(turn_1),coin_1),context(a_1,b_1,capsule(pk(turn_1),coin_1)))),context(a_1,b_1,capsule(pk(turn_1),coin_1))),header = protected(capsule(pk(turn_1),coin_1),headerKey_1,(a_1,b_1)),!1 = @sid]
+@occ13_1 = @occ13[!1 = @sid]
+@occ12_1 = @occ12[!1 = @sid]
+@occ11_1 = @occ11[!1 = @sid]
+goal reachable: b-inj-event(issued(context(a_1,b_1,capsule(pk(turn_1),coin_1)),quiet[]),@occ13_1) && b-inj-event(issued(context(a_1,b_1,capsule(pk(turn_1),coin_1)),media[]),@occ12_1) && b-inj-event(issued(context(a_1,b_1,capsule(pk(turn_1),coin_1)),text[]),@occ11_1) -> inj-event(opened(context(a_1,b_1,capsule(pk(turn_1),coin_1)),text[]),@occ22_1)
+The 1st, 2nd, 3rd hypotheses occur strictly before the conclusion.
+Abbreviations:
+a_1 = a[!1 = @sid]
+b_1 = b[!1 = @sid]
+turn_1 = turn[!1 = @sid]
+coin_1 = coin[!1 = @sid]
+old_1 = old[!1 = @sid]
+headerKey_1 = headerKey[!1 = @sid]
+@occ22_1 = @occ22[z = protected(quiet[],messageKey(step(step(root(old_1,shared(pk(turn_1),coin_1),context(a_1,b_1,capsule(pk(turn_1),coin_1)))))),context(a_1,b_1,capsule(pk(turn_1),coin_1))),y = protected(media[],messageKey(step(root(old_1,shared(pk(turn_1),coin_1),context(a_1,b_1,capsule(pk(turn_1),coin_1))))),context(a_1,b_1,capsule(pk(turn_1),coin_1))),x = protected(text[],messageKey(root(old_1,shared(pk(turn_1),coin_1),context(a_1,b_1,capsule(pk(turn_1),coin_1)))),context(a_1,b_1,capsule(pk(turn_1),coin_1))),header = protected(capsule(pk(turn_1),coin_1),headerKey_1,(a_1,b_1)),!1 = @sid]
+@occ13_1 = @occ13[!1 = @sid]
+@occ12_1 = @occ12[!1 = @sid]
+@occ11_1 = @occ11[!1 = @sid]
+RESULT inj-event(opened(x_1,y_1)) ==> inj-event(issued(x_1,y_1)) is true.
+-- Query inj-event(ack(x_1)) ==> inj-event(durable(x_1)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query inj-event(ack(x_1)) ==> inj-event(durable(x_1))
+goal reachable: b-inj-event(durable(context(a_1,b_1,capsule(pk(turn_1),coin_1))),@occ25_1) -> inj-event(ack(context(a_1,b_1,capsule(pk(turn_1),coin_1))),@occ26_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+a_1 = a[!1 = @sid]
+b_1 = b[!1 = @sid]
+turn_1 = turn[!1 = @sid]
+coin_1 = coin[!1 = @sid]
+old_1 = old[!1 = @sid]
+headerKey_1 = headerKey[!1 = @sid]
+@occ26_1 = @occ26[z = protected(quiet[],messageKey(step(step(root(old_1,shared(pk(turn_1),coin_1),context(a_1,b_1,capsule(pk(turn_1),coin_1)))))),context(a_1,b_1,capsule(pk(turn_1),coin_1))),y = protected(media[],messageKey(step(root(old_1,shared(pk(turn_1),coin_1),context(a_1,b_1,capsule(pk(turn_1),coin_1))))),context(a_1,b_1,capsule(pk(turn_1),coin_1))),x = protected(text[],messageKey(root(old_1,shared(pk(turn_1),coin_1),context(a_1,b_1,capsule(pk(turn_1),coin_1)))),context(a_1,b_1,capsule(pk(turn_1),coin_1))),header = protected(capsule(pk(turn_1),coin_1),headerKey_1,(a_1,b_1)),!1 = @sid]
+@occ25_1 = @occ25[z = protected(quiet[],messageKey(step(step(root(old_1,shared(pk(turn_1),coin_1),context(a_1,b_1,capsule(pk(turn_1),coin_1)))))),context(a_1,b_1,capsule(pk(turn_1),coin_1))),y = protected(media[],messageKey(step(root(old_1,shared(pk(turn_1),coin_1),context(a_1,b_1,capsule(pk(turn_1),coin_1))))),context(a_1,b_1,capsule(pk(turn_1),coin_1))),x = protected(text[],messageKey(root(old_1,shared(pk(turn_1),coin_1),context(a_1,b_1,capsule(pk(turn_1),coin_1)))),context(a_1,b_1,capsule(pk(turn_1),coin_1))),header = protected(capsule(pk(turn_1),coin_1),headerKey_1,(a_1,b_1)),!1 = @sid]
+RESULT inj-event(ack(x_1)) ==> inj-event(durable(x_1)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker(text[]) is true.
+
+Query not attacker(media[]) is true.
+
+Query inj-event(opened(x_1,y_1)) ==> inj-event(issued(x_1,y_1)) is true.
+
+Query inj-event(ack(x_1)) ==> inj-event(durable(x_1)) is true.
+
+--------------------------------------------------------------
+

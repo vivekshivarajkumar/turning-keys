@@ -1,0 +1,26 @@
+{
+  "session": {
+    "states": 184,
+    "transitions": 1333,
+    "actions": {
+      "restart": 184,
+      "reconnect": 184,
+      "clock": 184,
+      "real_reply": 92,
+      "invalid_tag": 110,
+      "commit_failure": 110,
+      "data": 41,
+      "quiet": 69,
+      "no_key": 258,
+      "age_out": 80,
+      "quiet_reply": 21
+    },
+    "witness_states": {
+      "quiet_without_due": 4,
+      "eviction": 2,
+      "offline_overdue": 21,
+      "out_of_order_complete": 8
+    }
+  },
+  "crossing_schedules": 10080
+}

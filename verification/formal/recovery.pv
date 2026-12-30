@@ -1,0 +1,57 @@
+(* One restored member and one surviving successor. The original issuer
+   disappears after issuing the record. Reuse of a prior chat secret is
+   excluded. A current confirmed pair is given as the channel abstraction.
+   A carrier only needs access to the public signed record in this model. *)
+free net:channel.
+free resumedPayload:bitstring [private].
+type sk.
+type vk.
+fun pk(sk):vk.
+fun sig(bitstring,sk):bitstring.
+reduc forall s:sk,b:bitstring; check(sig(b,s),pk(s))=b.
+fun roster(vk,vk,bitstring,bitstring,vk,vk,bitstring,bitstring):bitstring [data].
+fun box(bitstring,bitstring,bitstring):bitstring.
+reduc forall m:bitstring,k:bitstring,d:bitstring; unbox(box(m,k,d),k,d)=m.
+fun ask(bitstring,bitstring):bitstring [data].
+fun reply(bitstring,bitstring):bitstring [data].
+fun chat(bitstring,bitstring):bitstring [data].
+fun stamp(bitstring,bitstring):bitstring.
+event chose(bitstring).
+event asked(bitstring).
+event replayed(bitstring,bitstring).
+event committed(bitstring,bitstring).
+event sent(bitstring,bitstring).
+event delivered(bitstring,bitstring).
+query x:bitstring,t:bitstring; event(committed(x,t)) ==> event(chose(t)) && event(replayed(x,t)) && event(asked(x)).
+query x:bitstring,t:bitstring; inj-event(delivered(x,t)) ==> inj-event(sent(x,t)).
+query x:bitstring,t:bitstring; event(delivered(x,t)) ==> event(committed(x,t)).
+query attacker(resumedPayload).
+process
+ ! (
+ new e:sk;new m:sk;new se:sk;new sm:sk;
+ new member:bitstring;new prev:bitstring;new rev:bitstring;new snapshot:bitstring;
+ new expired:bitstring;new requestKey:bitstring;new repairKey:bitstring;new chatKey:bitstring;
+ let a=pk(e) in let b=pk(m) in let c=pk(se) in let d=pk(sm) in
+ let decision=roster(a,b,prev,rev,c,d,member,snapshot) in
+ event chose(decision);
+ let record=(sig(decision,e),sig(decision,m)) in
+ out(net,(expired,record,member,a,b,c,d,prev));
+ (
+ (in(net,req:bitstring);
+  if unbox(req,requestKey,ask(member,prev))=prev then
+  event replayed(member,decision);
+  out(net,box(record,repairKey,reply(member,prev)));
+  event sent(member,decision);
+  out(net,box((stamp(rev,snapshot),resumedPayload),chatKey,chat(member,rev))))
+ |
+ (event asked(member);
+  out(net,box(prev,requestKey,ask(member,prev)));
+  in(net,rep:bitstring);
+  let (s:bitstring,u:bitstring)=unbox(rep,repairKey,reply(member,prev)) in
+  let t=check(s,a) in if check(u,b)=t then
+  let roster(=a,=b,=prev,r:bitstring,=c,=d,=member,z:bitstring)=t in
+  event committed(member,t);
+  in(net,p:bitstring);
+  let (=stamp(r,z),v:bitstring)=unbox(p,chatKey,chat(member,r)) in
+  event delivered(member,t))
+ ))

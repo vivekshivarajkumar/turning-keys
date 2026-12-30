@@ -2,11 +2,17 @@
 
 Turning Keys is an end-to-end encrypted messaging protocol for private conversations and small groups. You can start a chat with an invitation link, keep a different identity with each person, and join a group without sharing a single account ID across all your chats.
 
-[Read the paper](Turning-Keys-1.6.pdf) · [Explore the specification](docs/turning-keys-1.6.md) · [Compare other messengers](COMPARISON.md)
+[Read the paper](Turning-Keys-1.6.pdf) · [Read the specification](verification/turning-keys-1.6.md) · [Run the simulations](verification/README.md) · [Compare other messengers](COMPARISON.md)
+
+## How a conversation starts
+
+You send a friend a private invitation. Your phones use it to set up a pair of addresses and agree on encryption keys. Another friend gets a different invitation and a different pair of addresses. Neither friend needs your phone number.
+
+Every message uses a fresh key. When your friend replies, the phones mix a new secret into the conversation. The protocol uses X-Wing, which combines classical and post-quantum cryptography. Each phone can discard old message keys while keeping the conversation going.
 
 ## One group message, two encrypted copies
 
-Maya already chats privately with Ravi and Noor. The three of them start a group. Maya sends **“Meet at six?”** once.
+Maya chats privately with Ravi and Noor. The three of them start a group. Maya sends **“Meet at six?”** once.
 
 Her phone makes two copies. It encrypts one for Ravi and the other for Noor. Each pair uses fresh keys and mailbox addresses for the group, separate from the ones they use in private chats.
 
@@ -33,13 +39,19 @@ If ownership changed several times, Noor's phone checks each handoff in order. A
 
 ## What stays private?
 
-- **Message contents.** Each message gets a fresh key. When the conversation changes direction, the phones mix in new secret material using [X-Wing](docs/turning-keys-1.6.md#session-state-machine-and-packet-layout), which combines classical and post-quantum cryptography. Recipients can still save what they receive.
+- **Message contents.** The relay handles encrypted copies. Recipients can still save or share what they read.
 - **Your identity across chats.** Each relationship has its own addresses. People can still recognize you if you reuse a name, picture or invitation link.
 - **Group membership.** Members can see who belongs. The relay sees destination mailboxes, timing, retries and approximate message sizes. Those patterns can reveal who talks to whom.
 
+## How can you check the claims?
+
+In one [recovery simulation](verification/tests/recovery.dart), a member returns after 30 days. The relay has deleted the first ownership notice. A peer supplies two signed handoffs. The returning member verifies them and receives a new message and a [600,000-byte file](verification/results/recovery.json). The test supplies a trusted connection and controls the clock. Recovery on a real phone still needs testing.
+
+You can [run the simulations](verification/README.md) or [inspect the formal proofs](verification/RESULTS.md). CryptoVerif and ProVerif check specific claims about simplified models, such as whether a receiver checks authorization before resuming delivery. Each claim comes with assumptions and a transcript.
+
 ## Explore the project
 
-Turning Keys is a **review draft**. Some recovery behavior still needs implementation and testing on phones. The protocol has not had an independent security audit.
+Turning Keys is a **review draft**. No proof covers the entire protocol and implementation. The project has not had an independent security audit.
 
 - [Compare the design](COMPARISON.md) with Cwtch, Session, SimpleX, Signal, Threema, WhatsApp and Swell.
 - [See what has been tested](STATUS.md), what the results cover and which questions remain open.

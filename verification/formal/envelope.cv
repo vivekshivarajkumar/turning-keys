@@ -1,0 +1,32 @@
+(* Turning Keys 1.6: one fixed-length post-renewal payload per independent
+   session key. Freshness is supplied by the caller, not proved here.
+   The outer seal is omitted. The visible context abstracts the authenticated
+   sender, recipient and header. *)
+param N.
+type key [large,fixed].
+type payload [large,fixed].
+type packet [bounded].
+type context [bounded].
+type nonce [fixed].
+const zero:nonce.
+proba privacy. proba integrity.
+expand AEAD_nonce(key,payload,packet,context,nonce,seal,openPacket,some,mask,privacy,integrity).
+(* The projection of a fixed-size payload onto its padded length is constant. *)
+const zeroBlock:payload.
+equation forall u:payload; mask(u)=zeroBlock.
+channel start,wire,deliver,ack.
+event sent(context,payload).
+event stored(context,payload).
+query secret content.
+query a:context,m:payload; inj-event(stored(a,m)) ==> inj-event(sent(a,m)).
+
+process
+ ! i<=N
+ in(start,ad:context);
+ new k:key; new content:payload;
+ event sent(ad,content);
+ out(wire,seal(content,ad,k,zero));
+ in(deliver,c:packet);
+ let some(v:payload)=openPacket(c,ad,k,zero) in
+ event stored(ad,v);
+ out(ack,())

@@ -1,0 +1,33 @@
+(* One pair. Two different part indices, arbitrary delivery order on
+   the wire. File digest and message ID are checked at assembly. *)
+free net:channel.
+free leftPart:bitstring [private].
+free rightPart:bitstring [private].
+free first,second,descriptor:bitstring.
+fun hash(bitstring):bitstring.
+fun enc(bitstring,bitstring,bitstring):bitstring.
+reduc forall x:bitstring,k:bitstring,t:bitstring; dec(enc(x,k,t),k,t)=x.
+event produced(bitstring,bitstring,bitstring).
+event published(bitstring,bitstring,bitstring).
+event piece(bitstring,bitstring).
+event checked(bitstring,bitstring).
+query attacker(leftPart).
+query attacker(rightPart).
+query i:bitstring,x:bitstring,y:bitstring; inj-event(published(i,x,y)) ==> inj-event(produced(i,x,y)).
+query i:bitstring,n:bitstring; inj-event(checked(i,n)) ==> inj-event(piece(i,n)).
+process
+ ! (
+ new id:bitstring;new k0:bitstring;new k1:bitstring;new kd:bitstring;
+ (
+ (event produced(id,leftPart,rightPart);
+  event piece(id,first);out(net,enc((id,first,leftPart),k0,first));
+  event piece(id,second);out(net,enc((id,second,rightPart),k1,second));
+  out(net,enc((id,hash((leftPart,rightPart))),kd,descriptor)))
+ |
+ (in(net,d:bitstring);let (i:bitstring,h:bitstring)=dec(d,kd,descriptor) in
+  in(net,b:bitstring);let (=i,=second,y:bitstring)=dec(b,k1,second) in
+  event checked(i,second);
+  in(net,a:bitstring);let (=i,=first,x:bitstring)=dec(a,k0,first) in
+  event checked(i,first);
+  if h=hash((x,y)) then event published(i,x,y))
+ ))

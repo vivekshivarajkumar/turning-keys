@@ -1,0 +1,81 @@
+(* Single group-scoped membership signer. Typed disjoint serializations
+   model the signalling fields and context. Epoch comparison, canonical
+   roster hashing and validation are receiver-side assumptions. *)
+param Ns,Nv,Nh,Nc,Nr.
+type seedE [large,fixed].
+type seedM [large,fixed].
+type publicE [bounded].
+type publicM [bounded].
+type privateE [bounded].
+type privateM [bounded].
+type signatureE [bounded].
+type signatureM [bounded].
+type body [bounded].
+proba pe. proba pcE. proba pm. proba pcM.
+expand UF_CMA_det_signature(seedE,publicE,privateE,body,signatureE,skE,pkE,signE,checkE,pe,pcE).
+expand UF_CMA_proba_signature(seedM,publicM,privateM,body,signatureM,skM,pkM,signM,checkM,pm,pcM).
+
+
+type member [bounded].
+type revision [bounded].
+type digest [fixed].
+type route [bounded].
+const owner:member.
+fun pairOffer(member,member,route,revision):body [data].
+fun handoff(member,revision,revision,member,digest):body [data].
+fun departure(member):body [data].
+equation forall a:member,b:member,c:route,r:revision,d:member,t:revision,u:revision,v:member,w:digest;
+ pairOffer(a,b,c,r) <> handoff(d,t,u,v,w).
+equation forall a:member,b:member,c:route,r:revision,d:member;
+ pairOffer(a,b,c,r) <> departure(d).
+equation forall a:member,b:revision,c:revision,r:member,d:digest,h:member;
+ handoff(a,b,c,r,d) <> departure(h).
+channel start,keys,announce,pair,decision,notice,leave,bye,attach,attached,apply,applied,retire,retired.
+event offered(member,route,revision).
+event bound(member,route,revision).
+event entrusted(revision,revision,member,digest).
+event changed(revision,revision,member,digest).
+event left(member).
+event recorded(member).
+query m:member,u:route,t:revision; event(bound(m,u,t)) ==> event(offered(m,u,t)).
+query v:revision,p:revision,m:member,h:digest; event(changed(v,p,m,h)) ==> event(entrusted(v,p,m,h)).
+query m:member; event(recorded(m)) ==> event(left(m)).
+process
+ in(start,());
+ new a:seedE; new b:seedM;
+ let x=skE(a) in let y=skM(b) in
+ let pk1=pkE(a) in let pk2=pkM(b) in
+ out(keys,(pk1,pk2));
+ (
+ (! i<=Ns
+  in(announce,(target:member,r:route,e:revision));
+  let offer=pairOffer(owner,target,r,e) in
+  event offered(target,r,e);
+  out(pair,(signE(offer,x),signM(offer,y))))
+ |
+ (! j<=Nh
+  in(decision,(rev:revision,prev:revision,successor:member,h:digest));
+  let record=handoff(owner,rev,prev,successor,h) in
+  event entrusted(rev,prev,successor,h);
+  out(notice,(signE(record,x),signM(record,y))))
+ |
+ (in(leave,());
+  event left(owner);
+  out(bye,(signE(departure(owner),x),signM(departure(owner),y))))
+ |
+ (! u<=Nv
+  in(attach,(z:member,code:route,epoch:revision,p:signatureE,q:signatureM));
+  let bind=pairOffer(owner,z,code,epoch) in
+  if checkE(bind,pk1,p) then if checkM(bind,pk2,q) then
+  event bound(z,code,epoch);out(attached,()))
+ |
+ (! v<=Nc
+  in(apply,(t:revision,t0:revision,z1:member,view:digest,p1:signatureE,q1:signatureM));
+  let auth=handoff(owner,t,t0,z1,view) in
+  if checkE(auth,pk1,p1) then if checkM(auth,pk2,q1) then
+  event changed(t,t0,z1,view);out(applied,()))
+ |
+ (! w<=Nr
+  in(retire,(p2:signatureE,q2:signatureM));
+  if checkE(departure(owner),pk1,p2) then if checkM(departure(owner),pk2,q2) then
+  event recorded(owner);out(retired,())))

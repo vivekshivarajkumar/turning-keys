@@ -1,0 +1,287 @@
+{
+  "z3": "5.5.0",
+  "files": {
+    "app/lib/core/groups.dart": "37a5877c131c64224adeb64fbcfd82ef5af4f9cb893f8b93f5b1d46abccebb9a",
+    "server/src/identity.js": "9887246e616995d65e32686127b75f0c5b31d42fd0f420a92c37053e577a9338",
+    "server/src/unsigned.js": "601f65b8bf3223b8f2339a348369defa8948e324ff0ef5aeac9a4e79ef21d70b",
+    "server/src/queue.js": "4a55c43745ad2f994730702e082e56585e3a24cb492f93abc051bd286846313e",
+    "server/src/stream.js": "a19f497c1c0e1dd3bbd1e16c2cace4b3606d1179084437ba6e085931637d7472",
+    "app/lib/core/ratchet.dart": "92932c43a996221427afa81336d8017baaac6601d116bed4262b2efef92e6fc7",
+    "app/lib/core/vault.dart": "5911ee3bc3139964ffe7f1f929cfe4322f6e4075406a74538a21d178b19b7344",
+    "app/lib/core/store_groups.dart": "61b33a9db0f8cba0f918cb56159163f9c94602430f932ba5c41d53b0b32327f1",
+    "app/lib/core/files.dart": "ab8eae6221d127a3b9bf7d3b1427233cef1808561bd0090b985bc3a2a60ea78c",
+    "app/lib/core/ratchets.dart": "6db93a5f267a34dc68a35c82a179ebe9c70f42b6000ab0f3412cb08f3ea5b8d3",
+    "app/lib/core/crypto.dart": "59f1f6f7e96534440bc86b5ef765b5a6e2a05165861f9cf895415bc29fce318a",
+    "app/lib/core/dsa.dart": "57dcf2c116b0df6bf4a47be1aa45a00d08c307ede64448e583dd18816907a02b",
+    "app/lib/core/protocol.dart": "9e8534552bc80dc2de9e4c47b6eae53f67c2c1adfb8f7a3d4c1491b30e42400e",
+    "app/lib/core/xmpp.dart": "c7ec1c9827f1fa49e123148009e2986906ba518558625e6c160eb4ec129f6638",
+    "app/lib/core/chat_log.dart": "ba49745fa5a2aa7fae15a3d747803b7ca4b316068336ca7ddeb50a35f64d74a6",
+    "app/lib/core/models.dart": "59e63c3e1288defa8a40127993b5be8ca83ee2b6ac4c524ca104eb01ec18b36e",
+    "app/lib/core/store_activity.dart": "004fb5e24828fa56b4f2825fb2abafda6a6a7bf5709a8eb6ab9590a720953804"
+  },
+  "expressions": [
+    {
+      "source": "from != joining",
+      "translated": "sender != joining"
+    },
+    {
+      "source": "!isIn || owner?.id != from",
+      "translated": "Or(Not(member), owner != sender)"
+    },
+    {
+      "source": "next is! int || next < 1 || next > 1 << 40 || !first && next <= revision",
+      "translated": "Or(wrongType,\n   next < 1,\n   next > 1099511627776,\n   And(Not(first), next <= revision))"
+    },
+    {
+      "source": "list['pairs'] != 1 || epoch is! int || epoch < 0 || epoch > next || conflict || (!first && epoch != (successor == null ? term : next))",
+      "translated": "Or(wrongForm,\n   wrongEpoch,\n   epoch < 0,\n   epoch > next,\n   conflict,\n   And(Not(first), epoch != If(transfer, next, term)))"
+    },
+    {
+      "source": "!first && (sr < removals || nr < nameRev || lr < lifeRev || nr == nameRev && title != name || lr == lifeRev && hours != life)",
+      "translated": "And(Not(first),\n    Or(sr < rm,\n       nr < oldN,\n       lr < oldL,\n       And(nr == oldN, title != name),\n       And(lr == oldL, hours != life)))"
+    },
+    {
+      "source": "!isId(id) || answer.length !== ANSWER",
+      "translated": "Or(Not(isId), size != 5389)"
+    },
+    {
+      "source": "isWeak(ed) || idOf(cardOf(ed, ml, xw)) !== id",
+      "translated": "Or(weak, wrongId)"
+    },
+    {
+      "source": "verify(null, message, pub, edSigned) && ml_dsa65.verify(mlSigned, message, ml)",
+      "translated": "And(ed, ml)"
+    },
+    {
+      "source": "header('x-nudge-version') !== '15' || !isId(to) || !DOOR.test(door ?? '') || !MID.test(mid ?? '')",
+      "translated": "Or(version != 15, Not(isId), Not(door), Not(mid))"
+    },
+    {
+      "source": "header('x-nudge-version') === '15' && isId(to) && DOOR.test(door ?? '')",
+      "translated": "And(version == 15, isId, door)"
+    },
+    {
+      "source": "owner = request AND seq = target",
+      "translated": "And(box == request, seq == target)"
+    },
+    {
+      "source": "owner = request AND seq > target",
+      "translated": "And(box == request, seq > target)"
+    },
+    {
+      "source": "at < cutoff",
+      "translated": "stamp < cutoff"
+    },
+    {
+      "source": "n < s.read",
+      "translated": "index < readAt"
+    },
+    {
+      "source": "n - s.read > mostSkipped",
+      "translated": "index - readAt > 100000"
+    },
+    {
+      "source": "n - s.read <= mostKept",
+      "translated": "index - readAt <= 200"
+    },
+    {
+      "source": "data.length - at >= 4",
+      "translated": "fileLength - position >= 4"
+    },
+    {
+      "source": "at + 4 + view.getUint32(at)",
+      "translated": "position + 4 + frameWidth"
+    },
+    {
+      "source": "end > data.length",
+      "translated": "position + 4 + frameWidth > fileLength"
+    },
+    {
+      "source": "rev <= g.revision || prev < g.term || signer.id != g.owner?.id",
+      "translated": "Or(next <= revision, prev < term, sender != owner)"
+    },
+    {
+      "source": "prev > g.term",
+      "translated": "prev > term"
+    },
+    {
+      "source": "doubt && plain.length > 16",
+      "translated": "And(uncertain, size > 16)"
+    },
+    {
+      "source": "index >= 0 && index < most && count > 0 && count <= partSize && index * partSize + count <= mediaLimit",
+      "translated": "And(index >= 0,\n    index < 19,\n    size > 0,\n    size <= 31600,\n    index*31600 + size <= 600000)"
+    },
+    {
+      "source": "sameHash(hashOf(pk), signer.ml) && _signedBy(signer.ed, bytes.sublist(0, 64), message) && Dsa.good(pk, message, bytes.sublist(end))",
+      "translated": "And(matchingCard, ed, ml)"
+    },
+    {
+      "source": "bytes.length != end + Dsa.signatureBytes",
+      "translated": "size != 5325"
+    },
+    {
+      "source": "2 + _lockBytes + _counts + _pk + _ct + 16",
+      "translated": "2402"
+    },
+    {
+      "source": "p.length < 2 || p[0] != version || p[1] > _checking",
+      "translated": "Or(size < 2, byte != 15, mode > 2)"
+    },
+    {
+      "source": "_name + _pk",
+      "translated": "1328"
+    },
+    {
+      "source": "_ct",
+      "translated": "1120"
+    },
+    {
+      "source": "p.length > overhead + _more(p[1])",
+      "translated": "size > 2402 + If(mode == 1, 1328, If(mode == 2, 1120, 0))"
+    },
+    {
+      "source": "conflict || gap != null",
+      "translated": "Or(conflict, hasGap)"
+    },
+    {
+      "source": "!paused && isIn && owner?.id == me",
+      "translated": "And(Not(Or(conflict, hasGap)), member, owner == mine)"
+    },
+    {
+      "source": "!friend.direct || friend.request || friend.sealed || _blocked.contains(friend.id) || chatById(friend.id) != friend || transport?.reaches(friend.id) != true",
+      "translated": "Or(Not(direct),\n   requesting,\n   sealed,\n   denied,\n   Not(sameChat),\n   Not(reachable))"
+    },
+    {
+      "source": "g == null || !g.isOwner || g.full || group.sealed || chatById(group.id) != group || transport?.groupIdentity(group.id)?.id != g.me || g.myself?.name != member.name || g.myself?.face != _drawnOnly(member.face)",
+      "translated": "Or(badGroup,\n   Not(And(Not(Or(conflict, hasGap)), member, owner == mine)),\n   full,\n   groupSealed,\n   Not(sameGroup),\n   badIdentity,\n   badName,\n   badFace)"
+    },
+    {
+      "source": "customSender != customMember || sender != member",
+      "translated": "Or(customSender != customMember, fromProfile != toProfile)"
+    },
+    {
+      "source": "choice == null || choice.needsLink || expected != null && expected != choice",
+      "translated": "Or(Not(And(Not(Or(Not(direct),\n                  requesting,\n                  sealed,\n                  denied,\n                  Not(sameChat),\n                  Not(reachable))),\n           Not(Or(badGroup,\n                  Not(And(Not(Or(conflict, hasGap)),\n                          member,\n                          owner == mine)),\n                  full,\n                  groupSealed,\n                  Not(sameGroup),\n                  badIdentity,\n                  badName,\n                  badFace)))),\n   Or(customSender != customMember,\n      fromProfile != toProfile),\n   And(selected, expected))"
+    },
+    {
+      "source": "made == null",
+      "translated": "Not(made)"
+    },
+    {
+      "source": "line != transport || title != c.name || choice != groupInviteChoice(friend, group: c)",
+      "translated": "Or(swap, titleChanged, stale)"
+    },
+    {
+      "source": "data.length - at >= 4",
+      "translated": "fileLength - position >= 4"
+    },
+    {
+      "source": "1 << 28",
+      "translated": "268435456"
+    },
+    {
+      "source": "n > _biggest || at + 4 + n > data.length",
+      "translated": "Or(frameWidth > 268435456,\n   position + 4 + frameWidth > fileLength)"
+    },
+    {
+      "source": "!c.open || !c.shares(Activity.typing, profile)",
+      "translated": "Or(Not(openChat), Not(If(overridden, setting, default)))"
+    },
+    {
+      "source": "before != null && now.difference(before).inSeconds.abs() < 4",
+      "translated": "And(previous, elapsed < 4)"
+    },
+    {
+      "source": "!c.open || !_peers(c).contains(peer)",
+      "translated": "Or(Not(openChat), Not(knownPeer))"
+    },
+    {
+      "source": "!c.shares(Activity.typing, profile)",
+      "translated": "Not(If(overridden, setting, default))"
+    },
+    {
+      "source": "signer == null || next is! String || next == signer.id || !Invite.isValidId(next) || rev is! int || rev < 2 || rev > 1 << 40 || prev is! int || prev < 0 || prev >= rev || state is! Map<String, dynamic> || state['rev'] != rev || state['term'] != rev || record['proof'] is! String || !_includes(state, g.me)",
+      "translated": "Or(p0,\n   p1,\n   candidate == sender,\n   p2,\n   p3,\n   next < 2,\n   next > 1099511627776,\n   p4,\n   prev < 0,\n   prev >= next,\n   p5,\n   stateRevision != next,\n   stateTerm != next,\n   p6,\n   Not(included))"
+    }
+  ],
+  "goals": [
+    "take: only invitation sender at bootstrap",
+    "take: existing member and current owner required",
+    "take: blocked on conflict, wrong format or wrong revision type",
+    "take: positive bounded revision and valid term",
+    "take: no rollback of revision or policy counters",
+    "take: same policy counter preserves value",
+    "take: unchanged term without handoff",
+    "take: handoff advances authority term",
+    "checkSignIn: successful return needs both verifier results",
+    "checkSignIn: valid bound ID, eligible public key and 5389 bytes",
+    "readLetter: matching version, mailbox, door and retry label",
+    "readAsk: matching version, mailbox and door",
+    "ack: delete only the in-flight sequence and matching mailbox",
+    "ack: no other mailbox row is deleted",
+    "after: mailbox isolation and increasing sequence",
+    "sweep: retain at and above the timestamp cutoff",
+    "skip: current chain forward gap at most 100000",
+    "skip: only positions in the final 200 are retained",
+    "skip: truncation preserves capacity",
+    "key schedule: message and chain labels differ",
+    "vault: frame header read is in bounds",
+    "vault: complete frame strictly advances within the input",
+    "vault: incomplete body stops before the slice",
+    "handoff: fall-through to take needs exact predecessor and current signer",
+    "handoff: accepted future gap must have current signer",
+    "close: no application body beyond door during doubt",
+    "parts: accepted range lies inside 600000 bytes",
+    "parts: every canonical chunk within the file limit fits",
+    "validDecision: both checks, signing card and exact proof width",
+    "shape: only published wire value and three modes",
+    "shape: mode 1 room for declared front, tag and delimiter",
+    "shape: mode 2 room for declared front, tag and delimiter",
+    "shape: mode 0 room for declared front, tag and delimiter",
+    "padding: accepted length is smallest fitting bucket",
+    "padding: reject iff no room remains for delimiter",
+    "HKDF: functional recurrence for 1 block(s) given the same MAC",
+    "HKDF: functional recurrence for 3 block(s) given the same MAC",
+    "HKDF: functional recurrence for 5 block(s) given the same MAC",
+    "invite: only a live eligible direct chat",
+    "invite: only the current unpaused owner of an existing group",
+    "invite: member ID, display name and face agree",
+    "invite: sent direct card preserves profile choice and source",
+    "invite: after link creation require unchanged chat, title and transport",
+    "replay: header access after a complete length prefix",
+    "replay: complete record advances within bounds",
+    "replay: incomplete trailing record stops the loop",
+    "typing: no send when locally disabled",
+    "typing: open chat, enabled and throttle satisfied",
+    "typing: display only for an open, eligible and enabled peer",
+    "typing: inherited device permission required when unset",
+    "handoff: signed state has same revision and includes local member",
+    "handoff: different successor and ordered predecessor",
+    "settlement: initial value",
+    "settlement: step retains minimum confirmed starter",
+    "settlement: arbitrary adjacent arrivals commute",
+    "settlement: duplicate confirmations are idempotent",
+    "slots: independent writes preserve the other value",
+    "slots: independent updates commute",
+    "outbox: empty base case",
+    "outbox: inductive step stage",
+    "outbox: inductive step publish",
+    "outbox: inductive step retry",
+    "outbox: inductive step retire",
+    "outbox: inductive step prune",
+    "outbox: inductive step restart",
+    "delivery: empty base case",
+    "delivery: inductive step apply",
+    "delivery: inductive step retry",
+    "delivery: inductive step durable receipt",
+    "delivery: inductive step reconnect",
+    "history: base has trusted anchor",
+    "history: next certified grant maintains prefix",
+    "history: hold preserves prefix",
+    "history: same prefix implies same owner",
+    "departure: one removal dominates later lists",
+    "departure: exit ordering does not change a common final list"
+  ],
+  "induction_start": 52
+}

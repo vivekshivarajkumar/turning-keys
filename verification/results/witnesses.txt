@@ -1,0 +1,15 @@
+handoff retired(x) reachable, negated reachability refuted
+renewal ack(x) reachable, negated reachability refuted
+pair connected(x,y) reachable, negated reachability refuted
+recovery delivered(x,y) reachable, negated reachability refuted
+session received(x,y,z) reachable, negated reachability refuted
+composition received(x,y,z) reachable, negated reachability refuted
+document published(x,y,z) reachable, negated reachability refuted
+controls displayed(x,y) reachable, negated reachability refuted
+mailbox erased(x,y,z) reachable, negated reachability refuted
+contact marked(x) reachable, negated reachability refuted
+conflict frozen(x,y) reachable, negated reachability refuted
+conflict duplicate(x) reachable, negated reachability refuted
+disposition discarded(x,y,z) reachable, negated reachability refuted
+disposition durable(x,y,z) reachable, negated reachability refuted
+disposition erased(x,y,z) reachable, negated reachability refuted

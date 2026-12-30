@@ -1,0 +1,62 @@
+(* Fresh extract boundary to two normal-chain packets. The starting PRK is
+   secret uniform. The next chain after BOTH sends and reserved header key
+   become public. Serializations use distinct input tags.
+   One receiver at each position, AD bound to direction and position. *)
+param N.
+type key [large,fixed].
+type payload [large,fixed].
+type packet [bounded].
+type context [bounded].
+type nonce [fixed].
+const zero:nonce.
+proba privacy. proba integrity.
+expand AEAD_nonce(key,payload,packet,context,nonce,seal,openPacket,some,mask,privacy,integrity).
+(* The projection of a fixed-size payload onto its padded length is constant. *)
+const zeroBlock:payload.
+equation forall u:payload; mask(u)=zeroBlock.
+type tag [bounded].
+type info [bounded].
+fun block1(info):tag [data].
+fun block2(key,info):tag [data].
+fun block3(key,info):tag [data].
+equation forall i:info,j:info,x:key; block1(i) <> block2(x,j).
+equation forall i:info,j:info,x:key; block1(i) <> block3(x,j).
+equation forall i:info,j:info,x:key,y:key; block2(x,i) <> block3(y,j).
+const firstTag,nextTag:tag.
+equation firstTag <> nextTag.
+equation forall i:info; block1(i) <> firstTag.
+equation forall i:info,k:key; block2(k,i) <> firstTag.
+equation forall i:info,k:key; block3(k,i) <> firstTag.
+equation forall i:info; block1(i) <> nextTag.
+equation forall i:info,k:key; block2(k,i) <> nextTag.
+equation forall i:info,k:key; block3(k,i) <> nextTag.
+proba advPRF.
+expand PRF(key,tag,key,chainF,advPRF).
+channel start,wire,deliver,ack.
+event sent(context,payload).
+event stored(context,payload).
+query secret content.
+query secret second.
+query secret rootBlock.
+query a:context,m:payload; inj-event(stored(a,m)) ==> inj-event(sent(a,m)).
+
+process
+ ! i<=N
+ in(start,(ad:context,ad2:context,ctx:info));
+ new prk:key;
+ let rootBlock:key=chainF(prk,block1(ctx)) in
+ let c0:key=chainF(prk,block2(rootBlock,ctx)) in
+ let nextHeader:key=chainF(prk,block3(c0,ctx)) in new content:payload; new second:payload;
+ let k0:key=chainF(c0,firstTag) in
+ let c1:key=chainF(c0,nextTag) in
+ let k1:key=chainF(c1,firstTag) in
+ let c2:key=chainF(c1,nextTag) in
+ event sent(ad,content);
+ event sent(ad2,second);
+ out(wire,(seal(content,ad,k0,zero),seal(second,ad2,k1,zero),c2,nextHeader));
+ in(deliver,(x:packet,y:packet));
+ let some(v:payload)=openPacket(x,ad,k0,zero) in
+ event stored(ad,v);
+ let some(w:payload)=openPacket(y,ad2,k1,zero) in
+ event stored(ad2,w);
+ out(ack,())

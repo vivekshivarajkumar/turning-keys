@@ -1,0 +1,4 @@
+{"stage":"insert","reopen":"passed","a":1,"b":1}
+{"stage":"retry","reopen":"passed","a":1,"b":1}
+{"stage":"ack","reopen":"passed","a":0,"b":1}
+{"stage":"again","reopen":"passed","a":0,"b":1}

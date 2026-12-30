@@ -1,6 +1,6 @@
-# Turning Keys 1.6
+# Turning Keys 1.6 in Nudge
 
-**Protocol specification · Recovery and pairwise groups · Review draft**
+**Application companion.** For the exact specification used in the paper, read the [archived 1.6 draft](../verification/turning-keys-1.6.md) and [verification results](../verification/RESULTS.md).
 
 Turning Keys gives each relationship its own endpoints. A group has one membership history. Members exchange messages over separate pairwise sessions. A returning device can rebuild authority from retained signed records after the relay has discarded old mail.
 

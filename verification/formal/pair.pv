@@ -1,0 +1,38 @@
+(* Two independently created group endpoints. The established group cards,
+   target/requester membership and expected offer epoch are pinned locally.
+   Opaque offer codes are transported in public here to focus on binding. *)
+free net:channel.
+type signing.
+type card.
+fun pk(signing):card.
+fun sign(bitstring,signing):bitstring.
+reduc forall b:bitstring,k:signing; check(sign(b,k),pk(k))=b.
+fun offer(card,card,bitstring,bitstring):bitstring [data].
+event made(card,card,bitstring).
+event attached(card,card,bitstring).
+event connected(bitstring,bitstring).
+query a:card,b:card,m:bitstring; inj-event(attached(a,b,m)) ==> inj-event(made(a,b,m)).
+query x:bitstring; event(connected(x,x)) ==> false.
+process
+ ! (
+ new a:signing;new am:signing;new b:signing;new bm:signing;
+ new epA:bitstring;new epB:bitstring;new epoch:bitstring;
+ let ea=pk(a) in let ma=pk(am) in let eb=pk(b) in let mb=pk(bm) in
+ let oa=offer(eb,mb,epA,epoch) in let ob=offer(ea,ma,epB,epoch) in
+ out(net,(ea,ma,eb,mb,epoch));
+ (
+ (event made(ea,ma,oa);
+  out(net,(sign(oa,a),sign(oa,am))))
+ |
+ (event made(eb,mb,ob);
+  out(net,(sign(ob,b),sign(ob,bm))))
+ |
+ (in(net,(u:bitstring,v:bitstring));
+  let r=check(u,ea) in if r=check(v,ma) then
+  let offer(=eb,=mb,x:bitstring,=epoch)=r in
+  event attached(ea,ma,r);
+  in(net,(s:bitstring,t:bitstring));
+  let w=check(s,eb) in if w=check(t,mb) then
+  let offer(=ea,=ma,y:bitstring,=epoch)=w in
+  event attached(eb,mb,w);event connected(x,y))
+ ))

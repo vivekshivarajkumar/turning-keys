@@ -1,0 +1,24 @@
+(* Three-block HKDF Expand for a normal turn. The PRK at the extract
+   boundary is assumed pseudorandom here. Info and one-byte counter
+   encodings are unambiguous. Context is public. *)
+type block [large,fixed].
+type info [bounded].
+type input [bounded].
+fun one(info):input [data].
+fun two(block,info):input [data].
+fun three(block,info):input [data].
+equation forall i:info,j:info,x:block; one(i) <> two(x,j).
+equation forall i:info,j:info,x:block; one(i) <> three(x,j).
+equation forall i:info,j:info,x:block,y:block; two(x,i) <> three(y,j).
+proba prfBound.
+expand PRF(block,input,block,F,prfBound).
+channel start,endStep.
+query secret rootKey.
+query secret chainKey.
+process
+ in(start,context:info);
+ new prk:block;
+ let rootKey:block=F(prk,one(context)) in
+ let chainKey:block=F(prk,two(rootKey,context)) in
+ let nextHeader:block=F(prk,three(chainKey,context)) in
+ out(endStep,nextHeader)

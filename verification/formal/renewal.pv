@@ -1,0 +1,52 @@
+(* An established, confirmed pair. Pinned peer turn public key and direction
+   are assumed authentic. The old chain may be exposed. The new contribution
+   and honest endpoints are clean. KEM and KDF are symbolic constructors.
+   Neither automatic delivery nor exposure of long-term credentials is assumed. *)
+free net:channel.
+free text:bitstring [private].
+free media:bitstring [private].
+free quiet:bitstring.
+type turnkey.
+type pub.
+fun pk(turnkey):pub.
+fun capsule(pub,bitstring):bitstring.
+fun shared(pub,bitstring):bitstring.
+reduc forall s:turnkey,r:bitstring; unpack(capsule(pk(s),r),s)=shared(pk(s),r).
+fun root(bitstring,bitstring,bitstring):bitstring.
+fun step(bitstring):bitstring.
+fun messageKey(bitstring):bitstring.
+fun context(bitstring,bitstring,bitstring):bitstring.
+fun protected(bitstring,bitstring,bitstring):bitstring.
+reduc forall m:bitstring,k:bitstring,ad:bitstring; read(protected(m,k,ad),k,ad)=m.
+event issued(bitstring,bitstring).
+event opened(bitstring,bitstring).
+event durable(bitstring).
+event ack(bitstring).
+query attacker(text).
+query attacker(media).
+query x:bitstring,y:bitstring; inj-event(opened(x,y)) ==> inj-event(issued(x,y)).
+query x:bitstring; inj-event(ack(x)) ==> inj-event(durable(x)).
+process
+ ! (
+ new old:bitstring; new a:bitstring; new b:bitstring; new turn:turnkey; new headerKey:bitstring;
+ new coin:bitstring;
+ let ad=context(a,b,capsule(pk(turn),coin)) in
+ let chain=root(old,shared(pk(turn),coin),ad) in
+ out(net,(old,a,b,pk(turn)));
+ (
+ (event issued(ad,text); event issued(ad,media); event issued(ad,quiet);
+  out(net,(protected(capsule(pk(turn),coin),headerKey,(a,b)),protected(text,messageKey(chain),ad),
+     protected(media,messageKey(step(chain)),ad),
+     protected(quiet,messageKey(step(step(chain))),ad))))
+ |
+ (in(net,(header:bitstring,x:bitstring,y:bitstring,z:bitstring));
+  let c=read(header,headerKey,(a,b)) in
+  let head=context(a,b,c) in
+  let rx=root(old,unpack(c,turn),head) in
+  (* The established session authenticates its fresh turn header. *)
+  let t=read(x,messageKey(rx),head) in
+  let m=read(y,messageKey(step(rx)),head) in
+  let q=read(z,messageKey(step(step(rx))),head) in
+  event opened(head,t); event opened(head,m); event opened(head,q);
+  event durable(head); event ack(head))
+ ))

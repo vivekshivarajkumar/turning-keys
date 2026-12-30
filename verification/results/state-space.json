@@ -1,0 +1,55 @@
+{
+  "delivery": {
+    "states": 87,
+    "transitions": 441,
+    "actions": {
+      "restart": 87,
+      "membership_retired": 87,
+      "other_mailbox_ack": 87,
+      "prepare": 1,
+      "commit_send": 1,
+      "post": 1,
+      "retry": 7,
+      "queue_expiry": 63,
+      "authenticate": 11,
+      "receive_commit": 22,
+      "write_failure": 22,
+      "lost_ack": 26,
+      "ack": 26
+    },
+    "witness_states": {
+      "committed_before_ack": 4,
+      "retry_after_expiry": 5,
+      "two_sequences_acknowledged_once_each": 2
+    }
+  },
+  "authority": {
+    "states": 168,
+    "transitions": 1462,
+    "actions": {
+      "restart": 168,
+      "offline_owner": 168,
+      "online_owner": 168,
+      "untrusted_claim": 168,
+      "confirm_pair": 168,
+      "lose_pair": 168,
+      "retire_recipient": 168,
+      "transfer": 48,
+      "request_predecessor": 64,
+      "hold": 16,
+      "queue_message": 10,
+      "owner_action": 10,
+      "duplicate": 72,
+      "freeze": 48,
+      "ordinary_send": 10,
+      "repair_pending": 8
+    },
+    "witness_states": {
+      "pending_and_offline": 30,
+      "first_step_conflict": 24,
+      "ready_while_owner_offline": 5,
+      "full_history": 24,
+      "late_conflict": 12
+    }
+  }
+}

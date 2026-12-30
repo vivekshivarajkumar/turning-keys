@@ -1,0 +1,602 @@
+Doing expand get, insert and prove unique annotations... No change.
+Doing simplify (non-expanded game)... No change.
+Doing expand... Done.
+Doing remove assignments of findcond... No change.
+Doing simplify... Run simplify 1 time(s). Fixpoint reached.
+No change.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proof of forall t: revision, u: route, m: member; event(bound(m, u, t)) ==> event(offered(m, u, t)) failed:
+  Found bound(z, code, epoch) at 144
+  but could not prove event(offered(m, u, t))
+Proof of forall h: digest, m: member, p, v: revision; event(changed(v, p, m, h)) ==> event(entrusted(v, p, m, h)) failed:
+  Found changed(t, t0, z1, view) at 186
+  but could not prove event(entrusted(v, p, m, h))
+Proof of forall m: member; event(recorded(m)) ==> event(left(m)) failed:
+  Found recorded(owner) at 219
+  but could not prove event(left(m))
+Trying equivalence uf_cma(signM)... Failed.
+Trying equivalence uf_cma(signE)... Failed.
+Doing remove assignments of binder y... Done.
+Doing remove assignments of binder pk2... Done.
+Trying equivalence uf_cma(signM) with r_5, b... Transf. OK Proba. computed Transf. done Succeeded.
+Doing simplify (non-expanded game)... Done.
+Doing expand... Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Run simplify 2 time(s). Fixpoint reached.
+Done.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proved query forall t: revision, u: route, m: member; event(bound(m, u, t)) ==> event(offered(m, u, t))
+Proved query forall h: digest, m: member, p, v: revision; event(changed(v, p, m, h)) ==> event(entrusted(v, p, m, h))
+Proved query forall m: member; event(recorded(m)) ==> event(left(m))
+===================== Proof starts =======================
+Initial state
+Game 1 is
+     start() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     y: privateM <- skM(b);
+     pk1: publicE <- pkE(a);
+     pk2: publicM <- pkM(b);
+     return(pk1, pk2);
+     ((
+       foreach i <= Ns do
+       announce(target: member, r: route, e: revision) :=
+       offer: body <- pairOffer(owner, target, r, e);
+       event offered(target, r, e);
+       return(signE(offer, x), (r_3 <-R sign_seed; sign_r(offer, y, r_3)))
+     ) | (
+       foreach j <= Nh do
+       decision(rev: revision, prev: revision, successor: member, h: digest) :=
+       record: body <- handoff(owner, rev, prev, successor, h);
+       event entrusted(rev, prev, successor, h);
+       return(signE(record, x), (r_4 <-R sign_seed; sign_r(record, y, r_4)))
+     ) | (
+       leave() :=
+       event left(owner);
+       return(signE(departure(owner), x), (m_3: body <- departure(owner); r_5 <-R sign_seed; sign_r(m_3, y, r_5)))
+     ) | (
+       foreach u <= Nv do
+       attach(z: member, code: route, epoch: revision, p: signatureE, q: signatureM) :=
+       bind: body <- pairOffer(owner, z, code, epoch);
+       if checkE(bind, pk1, p) then
+       if checkM(bind, pk2, q) then
+       event bound(z, code, epoch);
+       return()
+     ) | (
+       foreach v <= Nc do
+       apply(t: revision, t0: revision, z1: member, view: digest, p1: signatureE, q1: signatureM) :=
+       auth: body <- handoff(owner, t, t0, z1, view);
+       if checkE(auth, pk1, p1) then
+       if checkM(auth, pk2, q1) then
+       event changed(t, t0, z1, view);
+       return()
+     ) | (
+       foreach w <= Nr do
+       retire(p2: signatureE, q2: signatureM) :=
+       if checkE(departure(owner), pk1, p2) then
+       if checkM(departure(owner), pk2, q2) then
+       event recorded(owner);
+       return()
+     ))
+
+
+Applying expand
+  - Expand if/find/let
+yields
+
+Game 2 is
+     start() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     y: privateM <- skM(b);
+     pk1: publicE <- pkE(a);
+     pk2: publicM <- pkM(b);
+     return(pk1, pk2);
+     ((
+       foreach i <= Ns do
+       announce(target: member, r: route, e: revision) :=
+       offer: body <- pairOffer(owner, target, r, e);
+       event offered(target, r, e);
+       r_3 <-R sign_seed;
+       return(signE(offer, x), sign_r(offer, y, r_3))
+     ) | (
+       foreach j <= Nh do
+       decision(rev: revision, prev: revision, successor: member, h: digest) :=
+       record: body <- handoff(owner, rev, prev, successor, h);
+       event entrusted(rev, prev, successor, h);
+       r_4 <-R sign_seed;
+       return(signE(record, x), sign_r(record, y, r_4))
+     ) | (
+       leave() :=
+       event left(owner);
+       m_3: body <- departure(owner);
+       r_5 <-R sign_seed;
+       return(signE(departure(owner), x), sign_r(m_3, y, r_5))
+     ) | (
+       foreach u <= Nv do
+       attach(z: member, code: route, epoch: revision, p: signatureE, q: signatureM) :=
+       bind: body <- pairOffer(owner, z, code, epoch);
+       if checkE(bind, pk1, p) then
+       if checkM(bind, pk2, q) then
+       event bound(z, code, epoch);
+       return()
+     ) | (
+       foreach v <= Nc do
+       apply(t: revision, t0: revision, z1: member, view: digest, p1: signatureE, q1: signatureM) :=
+       auth: body <- handoff(owner, t, t0, z1, view);
+       if checkE(auth, pk1, p1) then
+       if checkM(auth, pk2, q1) then
+       event changed(t, t0, z1, view);
+       return()
+     ) | (
+       foreach w <= Nr do
+       retire(p2: signatureE, q2: signatureM) :=
+       if checkE(departure(owner), pk1, p2) then
+       if checkM(departure(owner), pk2, q2) then
+       event recorded(owner);
+       return()
+     ))
+
+
+Applying remove assignments of binder y
+  - Remove assignments on y (definition removed, all usages removed)
+yields
+
+Game 3 is
+     start() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     pk1: publicE <- pkE(a);
+     pk2: publicM <- pkM(b);
+     return(pk1, pk2);
+     ((
+       foreach i <= Ns do
+       announce(target: member, r: route, e: revision) :=
+       offer: body <- pairOffer(owner, target, r, e);
+       event offered(target, r, e);
+       r_3 <-R sign_seed;
+       return(signE(offer, x), sign_r(offer, skM(b), r_3))
+     ) | (
+       foreach j <= Nh do
+       decision(rev: revision, prev: revision, successor: member, h: digest) :=
+       record: body <- handoff(owner, rev, prev, successor, h);
+       event entrusted(rev, prev, successor, h);
+       r_4 <-R sign_seed;
+       return(signE(record, x), sign_r(record, skM(b), r_4))
+     ) | (
+       leave() :=
+       event left(owner);
+       m_3: body <- departure(owner);
+       r_5 <-R sign_seed;
+       return(signE(departure(owner), x), sign_r(m_3, skM(b), r_5))
+     ) | (
+       foreach u <= Nv do
+       attach(z: member, code: route, epoch: revision, p: signatureE, q: signatureM) :=
+       bind: body <- pairOffer(owner, z, code, epoch);
+       if checkE(bind, pk1, p) then
+       if checkM(bind, pk2, q) then
+       event bound(z, code, epoch);
+       return()
+     ) | (
+       foreach v <= Nc do
+       apply(t: revision, t0: revision, z1: member, view: digest, p1: signatureE, q1: signatureM) :=
+       auth: body <- handoff(owner, t, t0, z1, view);
+       if checkE(auth, pk1, p1) then
+       if checkM(auth, pk2, q1) then
+       event changed(t, t0, z1, view);
+       return()
+     ) | (
+       foreach w <= Nr do
+       retire(p2: signatureE, q2: signatureM) :=
+       if checkE(departure(owner), pk1, p2) then
+       if checkM(departure(owner), pk2, q2) then
+       event recorded(owner);
+       return()
+     ))
+
+
+Applying remove assignments of binder pk2
+  - Remove assignments on pk2 (definition removed, all usages removed)
+yields
+
+Game 4 is
+     start() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     pk1: publicE <- pkE(a);
+     return(pk1, pkM(b));
+     ((
+       foreach i <= Ns do
+       announce(target: member, r: route, e: revision) :=
+       offer: body <- pairOffer(owner, target, r, e);
+       event offered(target, r, e);
+       r_3 <-R sign_seed;
+       return(signE(offer, x), sign_r(offer, skM(b), r_3))
+     ) | (
+       foreach j <= Nh do
+       decision(rev: revision, prev: revision, successor: member, h: digest) :=
+       record: body <- handoff(owner, rev, prev, successor, h);
+       event entrusted(rev, prev, successor, h);
+       r_4 <-R sign_seed;
+       return(signE(record, x), sign_r(record, skM(b), r_4))
+     ) | (
+       leave() :=
+       event left(owner);
+       m_3: body <- departure(owner);
+       r_5 <-R sign_seed;
+       return(signE(departure(owner), x), sign_r(m_3, skM(b), r_5))
+     ) | (
+       foreach u <= Nv do
+       attach(z: member, code: route, epoch: revision, p: signatureE, q: signatureM) :=
+       bind: body <- pairOffer(owner, z, code, epoch);
+       if checkE(bind, pk1, p) then
+       if checkM(bind, pkM(b), q) then
+       event bound(z, code, epoch);
+       return()
+     ) | (
+       foreach v <= Nc do
+       apply(t: revision, t0: revision, z1: member, view: digest, p1: signatureE, q1: signatureM) :=
+       auth: body <- handoff(owner, t, t0, z1, view);
+       if checkE(auth, pk1, p1) then
+       if checkM(auth, pkM(b), q1) then
+       event changed(t, t0, z1, view);
+       return()
+     ) | (
+       foreach w <= Nr do
+       retire(p2: signatureE, q2: signatureM) :=
+       if checkE(departure(owner), pk1, p2) then
+       if checkM(departure(owner), pkM(b), q2) then
+       event recorded(owner);
+       return()
+     ))
+
+
+Applying equivalence uf_cma(signM) with r_5, b [probability pm(time_1, 1 + Nh + Ns)]
+  - Equivalence uf_cma(signM) with variables: r_4 -> r2, r_3 -> r2, b -> r_2, r_5 -> r2
+yields
+
+Game 5 is
+     start() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     pk1: publicE <- pkE(a);
+     return(pk1, pkgen2_1(b));
+     ((
+       foreach i <= Ns do
+       announce(target: member, r: route, e: revision) :=
+       offer: body <- pairOffer(owner, target, r, e);
+       event offered(target, r, e);
+       r_3 <-R sign_seed;
+       return(signE(offer, x), (x_1: body <- offer; sign_r2(x_1, skgen2_1(b), r_3)))
+     ) | (
+       foreach j <= Nh do
+       decision(rev: revision, prev: revision, successor: member, h: digest) :=
+       record: body <- handoff(owner, rev, prev, successor, h);
+       event entrusted(rev, prev, successor, h);
+       r_4 <-R sign_seed;
+       return(signE(record, x), (x_2: body <- record; sign_r2(x_2, skgen2_1(b), r_4)))
+     ) | (
+       leave() :=
+       event left(owner);
+       m_3: body <- departure(owner);
+       r_5 <-R sign_seed;
+       return(signE(departure(owner), x), (x_3: body <- m_3; sign_r2(x_3, skgen2_1(b), r_5)))
+     ) | (
+       foreach u <= Nv do
+       attach(z: member, code: route, epoch: revision, p: signatureE, q: signatureM) :=
+       bind: body <- pairOffer(owner, z, code, epoch);
+       if checkE(bind, pk1, p) then
+       if (m1: body <- bind; si1: signatureM <- q; {149}find u_6 = ri_5 <= Ns suchthat defined(x_1[ri_5]) && (m1 = x_1[ri_5]) && check2_1(m1, pkgen2_1(b), si1) then true orfind u_5 = ri_4 <= Nh suchthat defined(x_2[ri_4]) && {166}((m1 = x_2[ri_4]) && check2_1(m1, pkgen2_1(b), si1)) then true orfind  suchthat defined(x_3) && {180}((m1 = x_3) && check2_1(m1, pkgen2_1(b), si1)) then true else false) then
+       event bound(z, code, epoch);
+       return()
+     ) | (
+       foreach v <= Nc do
+       apply(t: revision, t0: revision, z1: member, view: digest, p1: signatureE, q1: signatureM) :=
+       auth: body <- handoff(owner, t, t0, z1, view);
+       if checkE(auth, pk1, p1) then
+       if (m1_1: body <- auth; si1_1: signatureM <- q1; {236}find u_4 = ri_3 <= Ns suchthat defined(x_1[ri_3]) && {238}((m1_1 = x_1[ri_3]) && check2_1(m1_1, pkgen2_1(b), si1_1)) then true orfind u_3 = ri_2 <= Nh suchthat defined(x_2[ri_2]) && (m1_1 = x_2[ri_2]) && check2_1(m1_1, pkgen2_1(b), si1_1) then true orfind  suchthat defined(x_3) && {267}((m1_1 = x_3) && check2_1(m1_1, pkgen2_1(b), si1_1)) then true else false) then
+       event changed(t, t0, z1, view);
+       return()
+     ) | (
+       foreach w <= Nr do
+       retire(p2: signatureE, q2: signatureM) :=
+       if checkE(departure(owner), pk1, p2) then
+       if (m1_2: body <- departure(owner); si1_2: signatureM <- q2; {314}find u_2 = ri_1 <= Ns suchthat defined(x_1[ri_1]) && {316}((m1_2 = x_1[ri_1]) && check2_1(m1_2, pkgen2_1(b), si1_2)) then true orfind u_1 = ri <= Nh suchthat defined(x_2[ri]) && {331}((m1_2 = x_2[ri]) && check2_1(m1_2, pkgen2_1(b), si1_2)) then true orfind  suchthat defined(x_3) && (m1_2 = x_3) && check2_1(m1_2, pkgen2_1(b), si1_2) then true else false) then
+       event recorded(owner);
+       return()
+     ))
+
+
+Applying simplify (non-expanded game)
+  - Simplification pass
+    - Replaced ((m1 = x_3) && check2_1(m1, pkgen2_1(b), si1)) with false at 180
+    - Remove branch 3 in find at 149
+    - Replaced ((m1 = x_2[ri_4]) && check2_1(m1, pkgen2_1(b), si1)) with false at 166
+    - Remove branch 2 in find at 149
+    - Replaced ((m1_1 = x_3) && check2_1(m1_1, pkgen2_1(b), si1_1)) with false at 267
+    - Remove branch 3 in find at 236
+    - Replaced ((m1_1 = x_1[ri_3]) && check2_1(m1_1, pkgen2_1(b), si1_1)) with false at 238
+    - Remove branch 1 in find at 236
+    - Replaced ((m1_2 = x_2[ri]) && check2_1(m1_2, pkgen2_1(b), si1_2)) with false at 331
+    - Remove branch 2 in find at 314
+    - Replaced ((m1_2 = x_1[ri_1]) && check2_1(m1_2, pkgen2_1(b), si1_2)) with false at 316
+    - Remove branch 1 in find at 314
+yields
+
+Game 6 is
+     start() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     pk1: publicE <- pkE(a);
+     return(pk1, pkgen2_1(b));
+     ((
+       foreach i <= Ns do
+       announce(target: member, r: route, e: revision) :=
+       offer: body <- pairOffer(owner, target, r, e);
+       event offered(target, r, e);
+       r_3 <-R sign_seed;
+       return(signE(offer, x), (x_1: body <- offer; sign_r2(x_1, skgen2_1(b), r_3)))
+     ) | (
+       foreach j <= Nh do
+       decision(rev: revision, prev: revision, successor: member, h: digest) :=
+       record: body <- handoff(owner, rev, prev, successor, h);
+       event entrusted(rev, prev, successor, h);
+       r_4 <-R sign_seed;
+       return(signE(record, x), (x_2: body <- record; sign_r2(x_2, skgen2_1(b), r_4)))
+     ) | (
+       leave() :=
+       event left(owner);
+       m_3: body <- departure(owner);
+       r_5 <-R sign_seed;
+       return(signE(departure(owner), x), (x_3: body <- m_3; sign_r2(x_3, skgen2_1(b), r_5)))
+     ) | (
+       foreach u <= Nv do
+       attach(z: member, code: route, epoch: revision, p: signatureE, q: signatureM) :=
+       bind: body <- pairOffer(owner, z, code, epoch);
+       if checkE(bind, pk1, p) then
+{142}  if (m1: body <- bind; si1: signatureM <- q; find u_6 = ri_5 <= Ns suchthat defined(x_1[ri_5]) && (m1 = x_1[ri_5]) && check2_1(m1, pkgen2_1(b), si1) then true else false) then
+       event bound(z, code, epoch);
+       return()
+     ) | (
+       foreach v <= Nc do
+       apply(t: revision, t0: revision, z1: member, view: digest, p1: signatureE, q1: signatureM) :=
+       auth: body <- handoff(owner, t, t0, z1, view);
+       if checkE(auth, pk1, p1) then
+{201}  if (m1_1: body <- auth; si1_1: signatureM <- q1; find u_3 = ri_2 <= Nh suchthat defined(x_2[ri_2]) && (m1_1 = x_2[ri_2]) && check2_1(m1_1, pkgen2_1(b), si1_1) then true else false) then
+       event changed(t, t0, z1, view);
+       return()
+     ) | (
+       foreach w <= Nr do
+       retire(p2: signatureE, q2: signatureM) :=
+       if checkE(departure(owner), pk1, p2) then
+{251}  if (m1_2: body <- departure(owner); si1_2: signatureM <- q2; if defined(x_3) && (m1_2 = x_3) && check2_1(m1_2, pkgen2_1(b), si1_2) then true else false) then
+       event recorded(owner);
+       return()
+     ))
+
+
+Applying expand
+  - Expand if/find/let
+    - Test at 251 always false
+    - Test at 251 always true
+    - Test at 201 always false
+    - Test at 201 always true
+    - Test at 142 always false
+    - Test at 142 always true
+yields
+
+Game 7 is
+     start() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     pk1: publicE <- pkE(a);
+     return(pk1, pkgen2_1(b));
+     ((
+       foreach i <= Ns do
+       announce(target: member, r: route, e: revision) :=
+       offer: body <- pairOffer(owner, target, r, e);
+       event offered(target, r, e);
+       r_3 <-R sign_seed;
+       x_1: body <- offer;
+       return(signE(offer, x), sign_r2(x_1, skgen2_1(b), r_3))
+     ) | (
+       foreach j <= Nh do
+       decision(rev: revision, prev: revision, successor: member, h: digest) :=
+       record: body <- handoff(owner, rev, prev, successor, h);
+       event entrusted(rev, prev, successor, h);
+       r_4 <-R sign_seed;
+       x_2: body <- record;
+       return(signE(record, x), sign_r2(x_2, skgen2_1(b), r_4))
+     ) | (
+       leave() :=
+       event left(owner);
+       m_3: body <- departure(owner);
+       r_5 <-R sign_seed;
+       x_3: body <- m_3;
+       return(signE(departure(owner), x), sign_r2(x_3, skgen2_1(b), r_5))
+     ) | (
+       foreach u <= Nv do
+       attach(z: member, code: route, epoch: revision, p: signatureE, q: signatureM) :=
+       bind: body <- pairOffer(owner, z, code, epoch);
+       if checkE(bind, pk1, p) then
+       m1: body <- bind;
+       si1: signatureM <- q;
+       find u_6 = ri_5 <= Ns suchthat defined(x_1[ri_5]) && (m1 = x_1[ri_5]) && check2_1(m1, pkgen2_1(b), si1) then
+       event bound(z, code, epoch);
+       return()
+     ) | (
+       foreach v <= Nc do
+       apply(t: revision, t0: revision, z1: member, view: digest, p1: signatureE, q1: signatureM) :=
+       auth: body <- handoff(owner, t, t0, z1, view);
+       if checkE(auth, pk1, p1) then
+       m1_1: body <- auth;
+       si1_1: signatureM <- q1;
+       find u_3 = ri_2 <= Nh suchthat defined(x_2[ri_2]) && (m1_1 = x_2[ri_2]) && check2_1(m1_1, pkgen2_1(b), si1_1) then
+       event changed(t, t0, z1, view);
+       return()
+     ) | (
+       foreach w <= Nr do
+       retire(p2: signatureE, q2: signatureM) :=
+       if checkE(departure(owner), pk1, p2) then
+       m1_2: body <- departure(owner);
+       si1_2: signatureM <- q2;
+       if defined(x_3) && (m1_2 = x_3) && check2_1(m1_2, pkgen2_1(b), si1_2) then
+       event recorded(owner);
+       return()
+     ))
+
+
+Applying remove assignments of findcond
+  - Remove assignments on si1_2 (definition removed, all usages removed)
+  - Remove assignments on m1_1 (definition removed, all usages removed)
+  - Remove assignments on si1_1 (definition removed, all usages removed)
+  - Remove assignments on m1 (definition removed, all usages removed)
+  - Remove assignments on si1 (definition removed, all usages removed)
+  - Remove assignments on x_3 (definition removed, all usages removed)
+  - Remove assignments on x_2 (definition removed, all usages removed)
+  - Remove assignments on x_1 (definition removed, all usages removed)
+yields
+
+Game 8 is
+     start() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     pk1: publicE <- pkE(a);
+     return(pk1, pkgen2_1(b));
+     ((
+       foreach i <= Ns do
+       announce(target: member, r: route, e: revision) :=
+       offer: body <- pairOffer(owner, target, r, e);
+       event offered(target, r, e);
+       r_3 <-R sign_seed;
+       return(signE(offer, x), sign_r2(offer, skgen2_1(b), r_3))
+     ) | (
+       foreach j <= Nh do
+       decision(rev: revision, prev: revision, successor: member, h: digest) :=
+       record: body <- handoff(owner, rev, prev, successor, h);
+       event entrusted(rev, prev, successor, h);
+       r_4 <-R sign_seed;
+       return(signE(record, x), sign_r2(record, skgen2_1(b), r_4))
+     ) | (
+       leave() :=
+       event left(owner);
+       m_3: body <- departure(owner);
+       r_5 <-R sign_seed;
+       return(signE(departure(owner), x), sign_r2(m_3, skgen2_1(b), r_5))
+     ) | (
+       foreach u <= Nv do
+       attach(z: member, code: route, epoch: revision, p: signatureE, q: signatureM) :=
+       bind: body <- pairOffer(owner, z, code, epoch);
+       if checkE(bind, pk1, p) then
+{134}  find u_6 = ri_5 <= Ns suchthat defined(offer[ri_5], r_3[ri_5]) && {137}((bind = offer[ri_5]) && check2_1(bind, pkgen2_1(b), q)) then
+       event bound(z, code, epoch);
+       return()
+     ) | (
+       foreach v <= Nc do
+       apply(t: revision, t0: revision, z1: member, view: digest, p1: signatureE, q1: signatureM) :=
+       auth: body <- handoff(owner, t, t0, z1, view);
+       if checkE(auth, pk1, p1) then
+{185}  find u_3 = ri_2 <= Nh suchthat defined(record[ri_2], r_4[ri_2]) && {188}((auth = record[ri_2]) && check2_1(auth, pkgen2_1(b), q1)) then
+       event changed(t, t0, z1, view);
+       return()
+     ) | (
+       foreach w <= Nr do
+       retire(p2: signatureE, q2: signatureM) :=
+       if checkE(departure(owner), pk1, p2) then
+       m1_2: body <- departure(owner);
+{230}  if defined(m_3, r_5) && {231}((m1_2 = m_3) && check2_1(m1_2, pkgen2_1(b), q2)) then
+       event recorded(owner);
+       return()
+     ))
+
+
+Applying simplify
+  - Simplification pass
+    - Replaced ((m1_2 = m_3) && check2_1(m1_2, pkgen2_1(b), q2)) with check2_1(m1_2, pkgen2_1(b), q2) at 231
+    - Replaced defined condition m_3, r_5 with m_3 in find at 230
+    - Replaced ((auth = record[ri_2]) && check2_1(auth, pkgen2_1(b), q1)) with ((t = rev[ri_2]) && (t0 = prev[ri_2]) && (z1 = successor[ri_2]) && (view = h[ri_2]) && check2_1(auth, pkgen2_1(b), q1)) at 188
+    - Replaced defined condition record[ri_2], r_4[ri_2] with h[ri_2], successor[ri_2], prev[ri_2], rev[ri_2] in find at 185
+    - Replaced ((bind = offer[ri_5]) && check2_1(bind, pkgen2_1(b), q)) with ((z = target[ri_5]) && (code = r[ri_5]) && (epoch = e[ri_5]) && check2_1(bind, pkgen2_1(b), q)) at 137
+    - Replaced defined condition offer[ri_5], r_3[ri_5] with e[ri_5], r[ri_5], target[ri_5] in find at 134
+yields
+
+Game 9 is
+     start() :=
+     a <-R seedE;
+     b <-R seedM;
+     x: privateE <- skE(a);
+     pk1: publicE <- pkE(a);
+     return(pk1, pkgen2_1(b));
+     ((
+       foreach i <= Ns do
+       announce(target: member, r: route, e: revision) :=
+       offer: body <- pairOffer(owner, target, r, e);
+       event offered(target, r, e);
+       r_3 <-R sign_seed;
+       return(signE(offer, x), sign_r2(offer, skgen2_1(b), r_3))
+     ) | (
+       foreach j <= Nh do
+       decision(rev: revision, prev: revision, successor: member, h: digest) :=
+       record: body <- handoff(owner, rev, prev, successor, h);
+       event entrusted(rev, prev, successor, h);
+       r_4 <-R sign_seed;
+       return(signE(record, x), sign_r2(record, skgen2_1(b), r_4))
+     ) | (
+       leave() :=
+       event left(owner);
+       m_3: body <- departure(owner);
+       r_5 <-R sign_seed;
+       return(signE(departure(owner), x), sign_r2(m_3, skgen2_1(b), r_5))
+     ) | (
+       foreach u <= Nv do
+       attach(z: member, code: route, epoch: revision, p: signatureE, q: signatureM) :=
+       bind: body <- pairOffer(owner, z, code, epoch);
+       if checkE(bind, pk1, p) then
+       find u_6 = ri_5 <= Ns suchthat defined(e[ri_5], r[ri_5], target[ri_5]) && (z = target[ri_5]) && (code = r[ri_5]) && (epoch = e[ri_5]) && check2_1(bind, pkgen2_1(b), q) then
+       event bound(z, code, epoch);
+       return()
+     ) | (
+       foreach v <= Nc do
+       apply(t: revision, t0: revision, z1: member, view: digest, p1: signatureE, q1: signatureM) :=
+       auth: body <- handoff(owner, t, t0, z1, view);
+       if checkE(auth, pk1, p1) then
+       find u_3 = ri_2 <= Nh suchthat defined(h[ri_2], successor[ri_2], prev[ri_2], rev[ri_2]) && (t = rev[ri_2]) && (t0 = prev[ri_2]) && (z1 = successor[ri_2]) && (view = h[ri_2]) && check2_1(auth, pkgen2_1(b), q1) then
+       event changed(t, t0, z1, view);
+       return()
+     ) | (
+       foreach w <= Nr do
+       retire(p2: signatureE, q2: signatureM) :=
+       if checkE(departure(owner), pk1, p2) then
+       m1_2: body <- departure(owner);
+       if defined(m_3) && check2_1(m1_2, pkgen2_1(b), q2) then
+       event recorded(owner);
+       return()
+     ))
+
+
+Proved forall m: member; event(recorded(m)) ==> event(left(m)) in game 9
+Proved forall h: digest, m: member, p, v: revision; event(changed(v, p, m, h)) ==> event(entrusted(v, p, m, h)) in game 9
+Proved forall t: revision, u: route, m: member; event(bound(m, u, t)) ==> event(offered(m, u, t)) in game 9
+Adv[Game 1: forall m: member; event(recorded(m)) ==> event(left(m))] <= pm(time_1, 1 + Nh + Ns) + Adv[Game 9: forall m: member; event(recorded(m)) ==> event(left(m))]
+Adv[Game 9: forall m: member; event(recorded(m)) ==> event(left(m))] <= 0
+RESULT Proved forall m: member; event(recorded(m)) ==> event(left(m)) up to probability pm(time_1, 1 + Nh + Ns)
+Adv[Game 1: forall h: digest, m: member, p, v: revision; event(changed(v, p, m, h)) ==> event(entrusted(v, p, m, h))] <= pm(time_1, 1 + Nh + Ns) + Adv[Game 9: forall h: digest, m: member, p, v: revision; event(changed(v, p, m, h)) ==> event(entrusted(v, p, m, h))]
+Adv[Game 9: forall h: digest, m: member, p, v: revision; event(changed(v, p, m, h)) ==> event(entrusted(v, p, m, h))] <= 0
+RESULT Proved forall h: digest, m: member, p, v: revision; event(changed(v, p, m, h)) ==> event(entrusted(v, p, m, h)) up to probability pm(time_1, 1 + Nh + Ns)
+Adv[Game 1: forall t: revision, u: route, m: member; event(bound(m, u, t)) ==> event(offered(m, u, t))] <= pm(time_1, 1 + Nh + Ns) + Adv[Game 9: forall t: revision, u: route, m: member; event(bound(m, u, t)) ==> event(offered(m, u, t))]
+Adv[Game 9: forall t: revision, u: route, m: member; event(bound(m, u, t)) ==> event(offered(m, u, t))] <= 0
+RESULT Proved forall t: revision, u: route, m: member; event(bound(m, u, t)) ==> event(offered(m, u, t)) up to probability pm(time_1, 1 + Nh + Ns)
+RESULT time_1 = time(skE) + time(pkE) + (Ns + Nv) * time(pairOffer) + Ns * time(([1,Ns])) + (Ns + Nh + 1) * time(signE) + (Nh + Nc) * time(handoff) + Nh * time(([1,Nh])) + (2 + 2 * Nr) * time(departure) + (Nv + Nc + Nr) * time(checkE) + Nv * time(([1,Nv])) + Nc * time(([1,Nc])) + Nr * time(([1,Nr])) + time + (Nv + Nc + Nr - 1) * time(checkM)
+All queries proved.

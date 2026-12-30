@@ -1,0 +1,88 @@
+Process 0 (that is, the initial process):
+{1}!
+{2}new id: bitstring;
+{3}new k0: bitstring;
+{4}new k1: bitstring;
+{5}new kd: bitstring;
+(
+    {6}event produced(id,leftPart,rightPart);
+    {7}event piece(id,first);
+    {8}out(net, enc((id,first,leftPart),k0,first));
+    {9}event piece(id,second);
+    {10}out(net, enc((id,second,rightPart),k1,second));
+    {11}out(net, enc((id,hash((leftPart,rightPart))),kd,descriptor))
+) | (
+    {12}in(net, d: bitstring);
+    {13}let (i: bitstring,h: bitstring) = dec(d,kd,descriptor) in
+    {14}in(net, b: bitstring);
+    {15}let (=i,=second,y: bitstring) = dec(b,k1,second) in
+    {16}event checked(i,second);
+    {17}in(net, a: bitstring);
+    {18}let (=i,=first,x: bitstring) = dec(a,k0,first) in
+    {19}event checked(i,first);
+    {20}if (h = hash((x,y))) then
+    {21}event published(i,x,y)
+)
+
+-- Query not attacker(leftPart[]) in process 0.
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(leftPart[])
+RESULT not attacker(leftPart[]) is true.
+-- Query not attacker(rightPart[]) in process 0.
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(rightPart[])
+RESULT not attacker(rightPart[]) is true.
+-- Query inj-event(published(i_1,x_1,y_1)) ==> inj-event(produced(i_1,x_1,y_1)) in process 0.
+Translating the process into Horn clauses...
+Completing...
+Starting query inj-event(published(i_1,x_1,y_1)) ==> inj-event(produced(i_1,x_1,y_1))
+goal reachable: b-inj-event(produced(id_1,leftPart[],rightPart[]),@occ6_1) -> inj-event(published(id_1,leftPart[],rightPart[]),@occ21_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+id_1 = id[!1 = @sid]
+k0_1 = k0[!1 = @sid]
+k1_1 = k1[!1 = @sid]
+kd_1 = kd[!1 = @sid]
+@occ21_1 = @occ21[a = enc((id_1,first[],leftPart[]),k0_1,first[]),b = enc((id_1,second[],rightPart[]),k1_1,second[]),d = enc((id_1,hash((leftPart[],rightPart[]))),kd_1,descriptor[]),!1 = @sid]
+@occ6_1 = @occ6[!1 = @sid]
+RESULT inj-event(published(i_1,x_1,y_1)) ==> inj-event(produced(i_1,x_1,y_1)) is true.
+-- Query inj-event(checked(i_1,n)) ==> inj-event(piece(i_1,n)) in process 0.
+Translating the process into Horn clauses...
+Completing...
+Starting query inj-event(checked(i_1,n)) ==> inj-event(piece(i_1,n))
+goal reachable: b-inj-event(piece(id_1,second[]),@occ9_1) && b-inj-event(piece(id_1,first[]),@occ7_1) -> inj-event(checked(id_1,second[]),@occ16_1)
+The 1st, 2nd hypotheses occur strictly before the conclusion.
+Abbreviations:
+id_1 = id[!1 = @sid]
+k1_1 = k1[!1 = @sid]
+kd_1 = kd[!1 = @sid]
+@occ16_1 = @occ16[b = enc((id_1,second[],rightPart[]),k1_1,second[]),d = enc((id_1,hash((leftPart[],rightPart[]))),kd_1,descriptor[]),!1 = @sid]
+@occ9_1 = @occ9[!1 = @sid]
+@occ7_1 = @occ7[!1 = @sid]
+goal reachable: b-inj-event(piece(id_1,second[]),@occ9_1) && b-inj-event(piece(id_1,first[]),@occ7_1) -> inj-event(checked(id_1,first[]),@occ19_1)
+The 1st, 2nd hypotheses occur strictly before the conclusion.
+Abbreviations:
+id_1 = id[!1 = @sid]
+k0_1 = k0[!1 = @sid]
+k1_1 = k1[!1 = @sid]
+kd_1 = kd[!1 = @sid]
+@occ19_1 = @occ19[a = enc((id_1,first[],leftPart[]),k0_1,first[]),b = enc((id_1,second[],rightPart[]),k1_1,second[]),d = enc((id_1,hash((leftPart[],rightPart[]))),kd_1,descriptor[]),!1 = @sid]
+@occ9_1 = @occ9[!1 = @sid]
+@occ7_1 = @occ7[!1 = @sid]
+RESULT inj-event(checked(i_1,n)) ==> inj-event(piece(i_1,n)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker(leftPart[]) is true.
+
+Query not attacker(rightPart[]) is true.
+
+Query inj-event(published(i_1,x_1,y_1)) ==> inj-event(produced(i_1,x_1,y_1)) is true.
+
+Query inj-event(checked(i_1,n)) ==> inj-event(piece(i_1,n)) is true.
+
+--------------------------------------------------------------
+

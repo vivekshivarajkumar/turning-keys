@@ -1,0 +1,1 @@
+60 delivery schedules passed, including duplicates and repair

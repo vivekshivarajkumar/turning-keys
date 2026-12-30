@@ -1,0 +1,2 @@
+# Keep checksummed files byte-identical for replay on all platforms.
+verification/** -text

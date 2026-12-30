@@ -1,0 +1,162 @@
+Process 0 (that is, the initial process):
+{1}!
+{2}new e0: sk;
+{3}new m0: sk;
+{4}new e1: sk;
+{5}new m1: sk;
+{6}new e2: sk;
+{7}new m2: sk;
+{8}new term0: bitstring;
+{9}new term1: bitstring;
+{10}new term2: bitstring;
+{11}new view1: bitstring;
+{12}new view2: bitstring;
+{13}let a: vk = public(e0) in
+{14}let b: vk = public(m0) in
+{15}let d: vk = public(e1) in
+{16}let f: vk = public(m1) in
+{17}let j: vk = public(e2) in
+{18}let h: vk = public(m2) in
+{19}let r1: bitstring = transfer(a,b,term0,term1,d,f,digest(view1)) in
+{20}let r2: bitstring = transfer(d,f,term1,term2,j,h,digest(view2)) in
+{21}let leave: bitstring = exitRecord(a,b) in
+{22}out(net, (a,b,d,f,j,h,term0));
+(
+    {23}event approved(r1);
+    {24}out(net, (view1,signature(r1,e0),signature(r1,m0)));
+    {25}event approved(r2);
+    {26}out(net, (view2,signature(r2,e1),signature(r2,m1)));
+    {27}event released(leave);
+    {28}out(net, (signature(leave,e0),signature(leave,m0)))
+) | (
+    {29}in(net, (v: bitstring,s1: bitstring,s2: bitstring));
+    {30}let x: bitstring = verify(s1,a) in
+    {31}if (verify(s2,b) = x) then
+    {32}let transfer(=a,=b,=term0,t: bitstring,c: vk,k: vk,=digest(v)) = x in
+    {33}event applied(x);
+    {34}in(net, (w: bitstring,u1: bitstring,u2: bitstring));
+    {35}let y: bitstring = verify(u1,c) in
+    {36}if (verify(u2,k) = y) then
+    {37}let transfer(=c,=k,=t,endTerm: bitstring,ne: vk,nm: vk,=digest(w)) = y in
+    {38}event applied(y);
+    {39}event finished(x,y);
+    {40}in(net, (p: bitstring,q: bitstring));
+    {41}if (verify(p,a) = leave) then
+    {42}if (verify(q,b) = leave) then
+    {43}event retired(leave)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}!
+{2}new e0: sk;
+{3}new m0: sk;
+{4}new e1: sk;
+{5}new m1: sk;
+{6}new e2: sk;
+{7}new m2: sk;
+{8}new term0: bitstring;
+{9}new term1: bitstring;
+{10}new term2: bitstring;
+{11}new view1: bitstring;
+{12}new view2: bitstring;
+{18}let h: vk = public(m2) in
+{17}let j: vk = public(e2) in
+{16}let f: vk = public(m1) in
+{15}let d: vk = public(e1) in
+{14}let b: vk = public(m0) in
+{13}let a: vk = public(e0) in
+{22}out(net, (a,b,d,f,j,h,term0));
+{21}let leave: bitstring = exitRecord(a,b) in
+(
+    {19}let r1: bitstring = transfer(a,b,term0,term1,d,f,digest(view1)) in
+    {23}event approved(r1);
+    {24}out(net, (view1,signature(r1,e0),signature(r1,m0)));
+    {20}let r2: bitstring = transfer(d,f,term1,term2,j,h,digest(view2)) in
+    {25}event approved(r2);
+    {26}out(net, (view2,signature(r2,e1),signature(r2,m1)));
+    {27}event released(leave);
+    {28}out(net, (signature(leave,e0),signature(leave,m0)))
+) | (
+    {29}in(net, (v: bitstring,s1: bitstring,s2: bitstring));
+    {30}let x: bitstring = verify(s1,a) in
+    {31}if (verify(s2,b) = x) then
+    {32}let transfer(=a,=b,=term0,t: bitstring,c: vk,k: vk,=digest(v)) = x in
+    {33}event applied(x);
+    {34}in(net, (w: bitstring,u1: bitstring,u2: bitstring));
+    {35}let y: bitstring = verify(u1,c) in
+    {36}if (verify(u2,k) = y) then
+    {37}let transfer(=c,=k,=t,endTerm: bitstring,ne: vk,nm: vk,=digest(w)) = y in
+    {38}event applied(y);
+    {39}event finished(x,y);
+    {40}in(net, (p: bitstring,q: bitstring));
+    {41}if (verify(p,a) = leave) then
+    {42}if (verify(q,b) = leave) then
+    {43}event retired(leave)
+)
+
+-- Query event(applied(x_1)) ==> event(approved(x_1)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(applied(x_1)) ==> event(approved(x_1))
+goal reachable: b-event(approved(transfer(public(e1_1),public(m1_1),term1_1,term2_1,public(e2_1),public(m2_1),digest(view2_1)))) && b-event(approved(transfer(public(e0_1),public(m0_1),term0_1,term1_1,public(e1_1),public(m1_1),digest(view1_1)))) -> event(applied(transfer(public(e1_1),public(m1_1),term1_1,term2_1,public(e2_1),public(m2_1),digest(view2_1))))
+Abbreviations:
+e1_1 = e1[!1 = @sid]
+m1_1 = m1[!1 = @sid]
+term1_1 = term1[!1 = @sid]
+term2_1 = term2[!1 = @sid]
+e2_1 = e2[!1 = @sid]
+m2_1 = m2[!1 = @sid]
+view2_1 = view2[!1 = @sid]
+e0_1 = e0[!1 = @sid]
+m0_1 = m0[!1 = @sid]
+term0_1 = term0[!1 = @sid]
+view1_1 = view1[!1 = @sid]
+goal reachable: b-event(approved(transfer(public(e0_1),public(m0_1),term0_1,term1_1,public(e1_1),public(m1_1),digest(view1_1)))) -> event(applied(transfer(public(e0_1),public(m0_1),term0_1,term1_1,public(e1_1),public(m1_1),digest(view1_1))))
+Abbreviations:
+e0_1 = e0[!1 = @sid]
+m0_1 = m0[!1 = @sid]
+term0_1 = term0[!1 = @sid]
+term1_1 = term1[!1 = @sid]
+e1_1 = e1[!1 = @sid]
+m1_1 = m1[!1 = @sid]
+view1_1 = view1[!1 = @sid]
+RESULT event(applied(x_1)) ==> event(approved(x_1)) is true.
+-- Query event(finished(x_1,y_1)) ==> event(approved(x_1)) && event(approved(y_1)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(finished(x_1,y_1)) ==> event(approved(x_1)) && event(approved(y_1))
+goal reachable: b-event(approved(transfer(public(e1_1),public(m1_1),term1_1,term2_1,public(e2_1),public(m2_1),digest(view2_1)))) && b-event(approved(transfer(public(e0_1),public(m0_1),term0_1,term1_1,public(e1_1),public(m1_1),digest(view1_1)))) -> event(finished(transfer(public(e0_1),public(m0_1),term0_1,term1_1,public(e1_1),public(m1_1),digest(view1_1)),transfer(public(e1_1),public(m1_1),term1_1,term2_1,public(e2_1),public(m2_1),digest(view2_1))))
+Abbreviations:
+e0_1 = e0[!1 = @sid]
+m0_1 = m0[!1 = @sid]
+term0_1 = term0[!1 = @sid]
+term1_1 = term1[!1 = @sid]
+e1_1 = e1[!1 = @sid]
+m1_1 = m1[!1 = @sid]
+view1_1 = view1[!1 = @sid]
+term2_1 = term2[!1 = @sid]
+e2_1 = e2[!1 = @sid]
+m2_1 = m2[!1 = @sid]
+view2_1 = view2[!1 = @sid]
+RESULT event(finished(x_1,y_1)) ==> event(approved(x_1)) && event(approved(y_1)) is true.
+-- Query event(retired(x_1)) ==> event(released(x_1)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(retired(x_1)) ==> event(released(x_1))
+goal reachable: b-event(released(exitRecord(public(e0_1),public(m0_1)))) -> event(retired(exitRecord(public(e0_1),public(m0_1))))
+Abbreviations:
+e0_1 = e0[!1 = @sid]
+m0_1 = m0[!1 = @sid]
+RESULT event(retired(x_1)) ==> event(released(x_1)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query event(applied(x_1)) ==> event(approved(x_1)) is true.
+
+Query event(finished(x_1,y_1)) ==> event(approved(x_1)) && event(approved(y_1)) is true.
+
+Query event(retired(x_1)) ==> event(released(x_1)) is true.
+
+--------------------------------------------------------------
+

@@ -1,0 +1,112 @@
+Process 0 (that is, the initial process):
+{1}!
+{2}new a: bitstring;
+{3}new b: bitstring;
+{4}new id: bitstring;
+{5}new kt: bitstring;
+{6}new ke: bitstring;
+{7}new kr: bitstring;
+{8}new ks: bitstring;
+{9}out(net, (a,b));
+(
+    {10}event posted(a,id,original);
+    {11}out(net, enc((a,id,original),kt,text));
+    {12}event posted(a,id,revision);
+    {13}out(net, enc((a,id,revision),ke,edit));
+    {14}event requested(a,id);
+    {15}out(net, enc((a,id),kr,retract));
+    {16}in(net, allow: bool);
+    {17}if (allow = true) then
+    {18}event opted(a,b);
+    {19}out(net, enc((a,b),ks,disclose))
+) | (
+    {20}in(net, t: bitstring);
+    {21}let (=a,i: bitstring,v: bitstring) = dec(t,kt,text) in
+    {22}event applied(a,i,v);
+    {23}in(net, u: bitstring);
+    {24}let (=a,=i,w: bitstring) = dec(u,ke,edit) in
+    {25}event applied(a,i,w);
+    {26}in(net, r: bitstring);
+    {27}if (dec(r,kr,retract) = (a,i)) then
+    {28}event deleted(a,i);
+    {29}in(net, local: bool);
+    {30}if (local = true) then
+    {31}event opted(b,a);
+    {32}in(net, s: bitstring);
+    {33}if (dec(s,ks,disclose) = (a,b)) then
+    {34}event displayed(a,b)
+)
+
+-- Query not attacker(original[]) in process 0.
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(original[])
+RESULT not attacker(original[]) is true.
+-- Query not attacker(revision[]) in process 0.
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(revision[])
+RESULT not attacker(revision[]) is true.
+-- Query inj-event(applied(a_1,i_1,m)) ==> inj-event(posted(a_1,i_1,m)) in process 0.
+Translating the process into Horn clauses...
+Completing...
+Starting query inj-event(applied(a_1,i_1,m)) ==> inj-event(posted(a_1,i_1,m))
+goal reachable: b-inj-event(posted(a_1,id_1,revision[]),@occ12_1) && b-inj-event(posted(a_1,id_1,original[]),@occ10_1) -> inj-event(applied(a_1,id_1,revision[]),@occ25_1)
+The 1st, 2nd hypotheses occur strictly before the conclusion.
+Abbreviations:
+a_1 = a[!1 = @sid]
+id_1 = id[!1 = @sid]
+ke_1 = ke[!1 = @sid]
+kt_1 = kt[!1 = @sid]
+@occ25_1 = @occ25[u = enc((a_1,id_1,revision[]),ke_1,edit[]),t = enc((a_1,id_1,original[]),kt_1,text[]),!1 = @sid]
+@occ12_1 = @occ12[!1 = @sid]
+@occ10_1 = @occ10[!1 = @sid]
+goal reachable: b-inj-event(posted(a_1,id_1,original[]),@occ10_1) -> inj-event(applied(a_1,id_1,original[]),@occ22_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+a_1 = a[!1 = @sid]
+id_1 = id[!1 = @sid]
+kt_1 = kt[!1 = @sid]
+@occ22_1 = @occ22[t = enc((a_1,id_1,original[]),kt_1,text[]),!1 = @sid]
+@occ10_1 = @occ10[!1 = @sid]
+RESULT inj-event(applied(a_1,i_1,m)) ==> inj-event(posted(a_1,i_1,m)) is true.
+-- Query event(displayed(a_1,b_1)) ==> event(opted(a_1,b_1)) && event(opted(b_1,a_1)) in process 0.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(displayed(a_1,b_1)) ==> event(opted(a_1,b_1)) && event(opted(b_1,a_1))
+goal reachable: b-event(opted(a_1,b_1)) && b-event(opted(b_1,a_1)) -> event(displayed(a_1,b_1))
+Abbreviations:
+a_1 = a[!1 = @sid]
+b_1 = b[!1 = @sid]
+RESULT event(displayed(a_1,b_1)) ==> event(opted(a_1,b_1)) && event(opted(b_1,a_1)) is true.
+-- Query inj-event(deleted(a_1,i_1)) ==> inj-event(requested(a_1,i_1)) in process 0.
+Translating the process into Horn clauses...
+Completing...
+Starting query inj-event(deleted(a_1,i_1)) ==> inj-event(requested(a_1,i_1))
+goal reachable: b-inj-event(requested(a_1,id_1),@occ14_1) -> inj-event(deleted(a_1,id_1),@occ28_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+a_1 = a[!1 = @sid]
+id_1 = id[!1 = @sid]
+kr_1 = kr[!1 = @sid]
+ke_1 = ke[!1 = @sid]
+kt_1 = kt[!1 = @sid]
+@occ28_1 = @occ28[r = enc((a_1,id_1),kr_1,retract[]),u = enc((a_1,id_1,revision[]),ke_1,edit[]),t = enc((a_1,id_1,original[]),kt_1,text[]),!1 = @sid]
+@occ14_1 = @occ14[!1 = @sid]
+RESULT inj-event(deleted(a_1,i_1)) ==> inj-event(requested(a_1,i_1)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker(original[]) is true.
+
+Query not attacker(revision[]) is true.
+
+Query inj-event(applied(a_1,i_1,m)) ==> inj-event(posted(a_1,i_1,m)) is true.
+
+Query event(displayed(a_1,b_1)) ==> event(opted(a_1,b_1)) && event(opted(b_1,a_1)) is true.
+
+Query inj-event(deleted(a_1,i_1)) ==> inj-event(requested(a_1,i_1)) is true.
+
+--------------------------------------------------------------
+

@@ -1,0 +1,310 @@
+Linear part:
+dh(a,pub(b)) = dh(b,pub(a))
+Completing equations...
+Completed equations:
+dh(a,pub(b)) = dh(b,pub(a))
+Convergent part: No equation.
+Process 0 (that is, the initial process):
+{1}!
+{2}new sa: sk;
+{3}new sb: sk;
+{4}new ia: sk;
+{5}new ib: sk;
+{6}new wait: sk;
+{7}new invitation: bitstring;
+{8}let ac: bitstring = card(pub(sa),pub(ia)) in
+{9}let bc: bitstring = card(pub(sb),pub(ib)) in
+{10}let aid: bitstring = id(ac) in
+{11}let bid: bitstring = id(bc) in
+{12}let pinned: bitstring = fp(pub(wait)) in
+{13}new issuer: sk;
+{14}new ml: sk;
+{15}new prev: bitstring;
+{16}new successor: bitstring;
+{17}new fullView: bitstring;
+{18}new membership: bitstring;
+{19}new retiredRoot: bitstring;
+{20}let e: pk = pub(issuer) in
+{21}let m: pk = pub(ml) in
+{22}let record: bitstring = grant(e,m,prev,successor,membership,stateDigest(fullView)) in
+{23}event authorized(record);
+{24}let evidence: bitstring = (fullView,sign(record,issuer),sign(record,ml)) in
+{25}out(wire, (ac,bc,pinned,e,m,membership,prev,retiredRoot,evidence));
+(
+    {26}in(wire, (p: pk,locked: bitstring));
+    {27}if (fp(p) = pinned) then
+    {28}let receiver: bitstring = dec(locked,offerKey(invitation,bid),bid) in
+    {29}if (id(receiver) = bid) then
+    {30}let card(peer: pk,peerK: pk) = receiver in
+    {31}new r: bitstring;
+    {32}new ta: sk;
+    {33}let c: bitstring = cap(p,r) in
+    {34}let z: bitstring = shared(p,r) in
+    {35}let n: bitstring = enc(ac,nameKey(z,invitation,c),bid) in
+    {36}let k: bitstring = start(z,dh(sa,peer),invitation,aid,bid,p,c) in
+    {37}let h: bitstring = enc((pub(ta),pub(ia)),hdr(k),(c,n)) in
+    {38}event invited(aid,bid,c);
+    {39}out(wire, (c,n,h,enc(empty,msg(k),direction(aid,bid,h))));
+    {40}in(wire, (h1: bitstring,w1: bitstring));
+    {41}let (u: pk,v: bitstring,f: bitstring) = dec(h1,replyHead(k),(bid,aid)) in
+    {42}let k1: bitstring = checked(k,decap(v,ta),decap(f,ia),pub(ta),v,pub(ia),f) in
+    {43}if (dec(w1,msg(k1),direction(bid,aid,h1)) = empty) then
+    {44}event starterOK(aid,bid,c);
+    {45}new r2: bitstring;
+    {46}new ta2: sk;
+    {47}let v2: bitstring = cap(u,r2) in
+    {48}let k2: bitstring = turn(k1,shared(u,r2),u,v2) in
+    {49}let h2: bitstring = enc((pub(ta2),v2),nextHead(k),(aid,bid)) in
+    {50}event confirmed(aid,bid,c);
+    {51}out(wire, (h2,enc(empty,msg(k2),direction(aid,bid,h2))));
+    {52}event wrote(aid,bid,c);
+    {53}out(wire, enc(evidence,msg(later(k2)),direction(aid,bid,h2)));
+    {54}event dispatched(c,record);
+    {55}out(wire, enc((stateDigest(fullView),payload),msg(later(later(k2))),direction(aid,bid,h2)))
+) | (
+    {56}out(wire, (pub(wait),enc(bc,offerKey(invitation,bid),bid)));
+    {57}in(wire, (c0: bitstring,n0: bitstring,h0: bitstring,w0: bitstring));
+    {58}let z0: bitstring = decap(c0,wait) in
+    {59}let sender: bitstring = dec(n0,nameKey(z0,invitation,c0),bid) in
+    {60}let card(sp: pk,si: pk) = sender in
+    {61}let starterIdentity: bitstring = id(sender) in
+    {62}let k0: bitstring = start(z0,dh(sb,sp),invitation,starterIdentity,bid,pub(wait),c0) in
+    {63}let (t: pk,=si) = dec(h0,hdr(k0),(c0,n0)) in
+    {64}if (dec(w0,msg(k0),direction(starterIdentity,bid,h0)) = empty) then
+    {65}event opened(starterIdentity,bid,c0);
+    {66}new tr: sk;
+    {67}new rr: bitstring;
+    {68}new rf: bitstring;
+    {69}let v0: bitstring = cap(t,rr) in
+    {70}let f0: bitstring = cap(si,rf) in
+    {71}let kr: bitstring = checked(k0,shared(t,rr),shared(si,rf),t,v0,si,f0) in
+    {72}let hr: bitstring = enc((pub(tr),v0,f0),replyHead(k0),(bid,starterIdentity)) in
+    {73}event answered(starterIdentity,bid,c0);
+    {74}out(wire, (hr,enc(empty,msg(kr),direction(bid,starterIdentity,hr))));
+    {75}in(wire, (hh: bitstring,body: bitstring));
+    {76}let (tt: pk,vv: bitstring) = dec(hh,nextHead(k0),(starterIdentity,bid)) in
+    {77}let kt: bitstring = turn(kr,decap(vv,tr),pub(tr),vv) in
+    {78}if (dec(body,msg(kt),direction(starterIdentity,bid,hh)) = empty) then
+    {79}event peerOK(starterIdentity,bid,c0);
+    {80}in(wire, data: bitstring);
+    {81}let plain: bitstring = dec(data,msg(later(kt)),direction(starterIdentity,bid,hh)) in
+    {82}let (view: bitstring,es: bitstring,ms: bitstring) = plain in
+    {83}let decision: bitstring = verify(es,e) in
+    {84}if (verify(ms,m) = decision) then
+    {85}let grant(=e,=m,=prev,target: bitstring,=membership,=stateDigest(view)) = decision in
+    {86}event installed(c0,decision);
+    {87}in(wire, application: bitstring);
+    {88}let (=stateDigest(view),v_1: bitstring) = dec(application,msg(later(later(kt))),direction(starterIdentity,bid,hh)) in
+    {89}event resumed(c0,decision);
+    {90}event received(starterIdentity,bid,c0)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}!
+{2}new sa: sk;
+{3}new sb: sk;
+{4}new ia: sk;
+{5}new ib: sk;
+{6}new wait: sk;
+{7}new invitation: bitstring;
+{13}new issuer: sk;
+{14}new ml: sk;
+{15}new prev: bitstring;
+{16}new successor: bitstring;
+{17}new fullView: bitstring;
+{18}new membership: bitstring;
+{19}new retiredRoot: bitstring;
+{21}let m: pk = pub(ml) in
+{20}let e: pk = pub(issuer) in
+{22}let record: bitstring = grant(e,m,prev,successor,membership,stateDigest(fullView)) in
+{23}event authorized(record);
+{24}let evidence: bitstring = (fullView,sign(record,issuer),sign(record,ml)) in
+{12}let pinned: bitstring = fp(pub(wait)) in
+{9}let bc: bitstring = card(pub(sb),pub(ib)) in
+{8}let ac: bitstring = card(pub(sa),pub(ia)) in
+{25}out(wire, (ac,bc,pinned,e,m,membership,prev,retiredRoot,evidence));
+{11}let bid: bitstring = id(bc) in
+(
+    {26}in(wire, (p: pk,locked: bitstring));
+    {27}if (fp(p) = pinned) then
+    {28}let receiver: bitstring = dec(locked,offerKey(invitation,bid),bid) in
+    {29}if (id(receiver) = bid) then
+    {30}let card(peer: pk,peerK: pk) = receiver in
+    {31}new r: bitstring;
+    {32}new ta: sk;
+    {33}let c: bitstring = cap(p,r) in
+    {10}let aid: bitstring = id(ac) in
+    {38}event invited(aid,bid,c);
+    {34}let z: bitstring = shared(p,r) in
+    {36}let k: bitstring = start(z,dh(sa,peer),invitation,aid,bid,p,c) in
+    {35}let n: bitstring = enc(ac,nameKey(z,invitation,c),bid) in
+    {37}let h: bitstring = enc((pub(ta),pub(ia)),hdr(k),(c,n)) in
+    {39}out(wire, (c,n,h,enc(empty,msg(k),direction(aid,bid,h))));
+    {40}in(wire, (h1: bitstring,w1: bitstring));
+    {41}let (u: pk,v: bitstring,f: bitstring) = dec(h1,replyHead(k),(bid,aid)) in
+    {42}let k1: bitstring = checked(k,decap(v,ta),decap(f,ia),pub(ta),v,pub(ia),f) in
+    {43}if (dec(w1,msg(k1),direction(bid,aid,h1)) = empty) then
+    {44}event starterOK(aid,bid,c);
+    {45}new r2: bitstring;
+    {46}new ta2: sk;
+    {50}event confirmed(aid,bid,c);
+    {47}let v2: bitstring = cap(u,r2) in
+    {49}let h2: bitstring = enc((pub(ta2),v2),nextHead(k),(aid,bid)) in
+    {48}let k2: bitstring = turn(k1,shared(u,r2),u,v2) in
+    {51}out(wire, (h2,enc(empty,msg(k2),direction(aid,bid,h2))));
+    {52}event wrote(aid,bid,c);
+    {53}out(wire, enc(evidence,msg(later(k2)),direction(aid,bid,h2)));
+    {54}event dispatched(c,record);
+    {55}out(wire, enc((stateDigest(fullView),payload),msg(later(later(k2))),direction(aid,bid,h2)))
+) | (
+    {56}out(wire, (pub(wait),enc(bc,offerKey(invitation,bid),bid)));
+    {57}in(wire, (c0: bitstring,n0: bitstring,h0: bitstring,w0: bitstring));
+    {58}let z0: bitstring = decap(c0,wait) in
+    {59}let sender: bitstring = dec(n0,nameKey(z0,invitation,c0),bid) in
+    {60}let card(sp: pk,si: pk) = sender in
+    {61}let starterIdentity: bitstring = id(sender) in
+    {62}let k0: bitstring = start(z0,dh(sb,sp),invitation,starterIdentity,bid,pub(wait),c0) in
+    {63}let (t: pk,=si) = dec(h0,hdr(k0),(c0,n0)) in
+    {64}if (dec(w0,msg(k0),direction(starterIdentity,bid,h0)) = empty) then
+    {65}event opened(starterIdentity,bid,c0);
+    {66}new tr: sk;
+    {67}new rr: bitstring;
+    {68}new rf: bitstring;
+    {73}event answered(starterIdentity,bid,c0);
+    {70}let f0: bitstring = cap(si,rf) in
+    {69}let v0: bitstring = cap(t,rr) in
+    {72}let hr: bitstring = enc((pub(tr),v0,f0),replyHead(k0),(bid,starterIdentity)) in
+    {71}let kr: bitstring = checked(k0,shared(t,rr),shared(si,rf),t,v0,si,f0) in
+    {74}out(wire, (hr,enc(empty,msg(kr),direction(bid,starterIdentity,hr))));
+    {75}in(wire, (hh: bitstring,body: bitstring));
+    {76}let (tt: pk,vv: bitstring) = dec(hh,nextHead(k0),(starterIdentity,bid)) in
+    {77}let kt: bitstring = turn(kr,decap(vv,tr),pub(tr),vv) in
+    {78}if (dec(body,msg(kt),direction(starterIdentity,bid,hh)) = empty) then
+    {79}event peerOK(starterIdentity,bid,c0);
+    {80}in(wire, data: bitstring);
+    {81}let plain: bitstring = dec(data,msg(later(kt)),direction(starterIdentity,bid,hh)) in
+    {82}let (view: bitstring,es: bitstring,ms: bitstring) = plain in
+    {83}let decision: bitstring = verify(es,e) in
+    {84}if (verify(ms,m) = decision) then
+    {85}let grant(=e,=m,=prev,target: bitstring,=membership,=stateDigest(view)) = decision in
+    {86}event installed(c0,decision);
+    {87}in(wire, application: bitstring);
+    {88}let (=stateDigest(view),v_1: bitstring) = dec(application,msg(later(later(kt))),direction(starterIdentity,bid,hh)) in
+    {89}event resumed(c0,decision);
+    {90}event received(starterIdentity,bid,c0)
+)
+
+-- Query not attacker(payload[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 158 rules (65 with conclusion selected). Queue: 18 rules.
+400 rules inserted. Base: 284 rules (77 with conclusion selected). Queue: 32 rules.
+Starting query not attacker(payload[])
+RESULT not attacker(payload[]) is true.
+-- Query event(installed(x,y)) ==> event(authorized(y)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 166 rules (65 with conclusion selected). Queue: 20 rules.
+400 rules inserted. Base: 276 rules (77 with conclusion selected). Queue: 45 rules.
+600 rules inserted. Base: 357 rules (78 with conclusion selected). Queue: 20 rules.
+Starting query event(installed(x,y)) ==> event(authorized(y))
+goal reachable: b-event(authorized(grant(pub(issuer_1),pub(ml_1),prev_1,successor_1,membership_1,stateDigest(fullView_1)))) -> event(installed(cap(pub(wait_1),r_1),grant(pub(issuer_1),pub(ml_1),prev_1,successor_1,membership_1,stateDigest(fullView_1))))
+Abbreviations:
+wait_1 = wait[!1 = @sid]
+sb_1 = sb[!1 = @sid]
+ib_1 = ib[!1 = @sid]
+invitation_1 = invitation[!1 = @sid]
+r_1 = r[locked = enc(card(pub(sb_1),pub(ib_1)),offerKey(invitation_1,id(card(pub(sb_1),pub(ib_1)))),id(card(pub(sb_1),pub(ib_1)))),p = pub(wait_1),!1 = @sid]
+issuer_1 = issuer[!1 = @sid]
+ml_1 = ml[!1 = @sid]
+prev_1 = prev[!1 = @sid]
+successor_1 = successor[!1 = @sid]
+membership_1 = membership[!1 = @sid]
+fullView_1 = fullView[!1 = @sid]
+RESULT event(installed(x,y)) ==> event(authorized(y)) is true.
+-- Query event(resumed(x,y)) ==> event(installed(x,y)) && event(authorized(y)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 168 rules (65 with conclusion selected). Queue: 20 rules.
+400 rules inserted. Base: 276 rules (77 with conclusion selected). Queue: 45 rules.
+600 rules inserted. Base: 358 rules (77 with conclusion selected). Queue: 29 rules.
+Starting query event(resumed(x,y)) ==> event(installed(x,y)) && event(authorized(y))
+goal reachable: b-event(installed(cap(pub(wait_1),r_1),grant(pub(issuer_1),pub(ml_1),prev_1,successor_1,membership_1,stateDigest(fullView_1)))) && b-event(authorized(grant(pub(issuer_1),pub(ml_1),prev_1,successor_1,membership_1,stateDigest(fullView_1)))) -> event(resumed(cap(pub(wait_1),r_1),grant(pub(issuer_1),pub(ml_1),prev_1,successor_1,membership_1,stateDigest(fullView_1))))
+Abbreviations:
+wait_1 = wait[!1 = @sid]
+sb_1 = sb[!1 = @sid]
+ib_1 = ib[!1 = @sid]
+invitation_1 = invitation[!1 = @sid]
+r_1 = r[locked = enc(card(pub(sb_1),pub(ib_1)),offerKey(invitation_1,id(card(pub(sb_1),pub(ib_1)))),id(card(pub(sb_1),pub(ib_1)))),p = pub(wait_1),!1 = @sid]
+issuer_1 = issuer[!1 = @sid]
+ml_1 = ml[!1 = @sid]
+prev_1 = prev[!1 = @sid]
+successor_1 = successor[!1 = @sid]
+membership_1 = membership[!1 = @sid]
+fullView_1 = fullView[!1 = @sid]
+RESULT event(resumed(x,y)) ==> event(installed(x,y)) && event(authorized(y)) is true.
+-- Query inj-event(resumed(x,y)) ==> inj-event(dispatched(x,y)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 168 rules (65 with conclusion selected). Queue: 20 rules.
+400 rules inserted. Base: 278 rules (77 with conclusion selected). Queue: 47 rules.
+600 rules inserted. Base: 370 rules (77 with conclusion selected). Queue: 32 rules.
+Starting query inj-event(resumed(x,y)) ==> inj-event(dispatched(x,y))
+goal reachable: b-inj-event(dispatched(cap(pub(wait_1),r_1),grant(pub(issuer_1),pub(ml_1),prev_1,successor_1,membership_1,stateDigest(fullView_1))),@occ54_1) -> inj-event(resumed(cap(pub(wait_1),r_1),grant(pub(issuer_1),pub(ml_1),prev_1,successor_1,membership_1,stateDigest(fullView_1))),@occ89_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+wait_1 = wait[!1 = @sid]
+sb_1 = sb[!1 = @sid]
+ib_1 = ib[!1 = @sid]
+invitation_1 = invitation[!1 = @sid]
+r_1 = r[locked = enc(card(pub(sb_1),pub(ib_1)),offerKey(invitation_1,id(card(pub(sb_1),pub(ib_1)))),id(card(pub(sb_1),pub(ib_1)))),p = pub(wait_1),!1 = @sid]
+issuer_1 = issuer[!1 = @sid]
+ml_1 = ml[!1 = @sid]
+prev_1 = prev[!1 = @sid]
+successor_1 = successor[!1 = @sid]
+membership_1 = membership[!1 = @sid]
+fullView_1 = fullView[!1 = @sid]
+sa_1 = sa[!1 = @sid]
+ia_1 = ia[!1 = @sid]
+ta_1 = ta[locked = enc(card(pub(sb_1),pub(ib_1)),offerKey(invitation_1,id(card(pub(sb_1),pub(ib_1)))),id(card(pub(sb_1),pub(ib_1)))),p = pub(wait_1),!1 = @sid]
+rr_1 = rr[w0 = enc(empty[],msg(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),direction(id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),enc((pub(ta_1),pub(ia_1)),hdr(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(cap(pub(wait_1),r_1),enc(card(pub(sa_1),pub(ia_1)),nameKey(shared(pub(wait_1),r_1),invitation_1,cap(pub(wait_1),r_1)),id(card(pub(sb_1),pub(ib_1)))))))),h0 = enc((pub(ta_1),pub(ia_1)),hdr(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(cap(pub(wait_1),r_1),enc(card(pub(sa_1),pub(ia_1)),nameKey(shared(pub(wait_1),r_1),invitation_1,cap(pub(wait_1),r_1)),id(card(pub(sb_1),pub(ib_1)))))),n0 = enc(card(pub(sa_1),pub(ia_1)),nameKey(shared(pub(wait_1),r_1),invitation_1,cap(pub(wait_1),r_1)),id(card(pub(sb_1),pub(ib_1)))),c0 = cap(pub(wait_1),r_1),!1 = @sid]
+rf_1 = rf[w0 = enc(empty[],msg(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),direction(id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),enc((pub(ta_1),pub(ia_1)),hdr(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(cap(pub(wait_1),r_1),enc(card(pub(sa_1),pub(ia_1)),nameKey(shared(pub(wait_1),r_1),invitation_1,cap(pub(wait_1),r_1)),id(card(pub(sb_1),pub(ib_1)))))))),h0 = enc((pub(ta_1),pub(ia_1)),hdr(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(cap(pub(wait_1),r_1),enc(card(pub(sa_1),pub(ia_1)),nameKey(shared(pub(wait_1),r_1),invitation_1,cap(pub(wait_1),r_1)),id(card(pub(sb_1),pub(ib_1)))))),n0 = enc(card(pub(sa_1),pub(ia_1)),nameKey(shared(pub(wait_1),r_1),invitation_1,cap(pub(wait_1),r_1)),id(card(pub(sb_1),pub(ib_1)))),c0 = cap(pub(wait_1),r_1),!1 = @sid]
+tr_1 = tr[w0 = enc(empty[],msg(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),direction(id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),enc((pub(ta_1),pub(ia_1)),hdr(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(cap(pub(wait_1),r_1),enc(card(pub(sa_1),pub(ia_1)),nameKey(shared(pub(wait_1),r_1),invitation_1,cap(pub(wait_1),r_1)),id(card(pub(sb_1),pub(ib_1)))))))),h0 = enc((pub(ta_1),pub(ia_1)),hdr(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(cap(pub(wait_1),r_1),enc(card(pub(sa_1),pub(ia_1)),nameKey(shared(pub(wait_1),r_1),invitation_1,cap(pub(wait_1),r_1)),id(card(pub(sb_1),pub(ib_1)))))),n0 = enc(card(pub(sa_1),pub(ia_1)),nameKey(shared(pub(wait_1),r_1),invitation_1,cap(pub(wait_1),r_1)),id(card(pub(sb_1),pub(ib_1)))),c0 = cap(pub(wait_1),r_1),!1 = @sid]
+r2_1 = r2[w1 = enc(empty[],msg(checked(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1)),shared(pub(ta_1),rr_1),shared(pub(ia_1),rf_1),pub(ta_1),cap(pub(ta_1),rr_1),pub(ia_1),cap(pub(ia_1),rf_1))),direction(id(card(pub(sb_1),pub(ib_1))),id(card(pub(sa_1),pub(ia_1))),enc((pub(tr_1),cap(pub(ta_1),rr_1),cap(pub(ia_1),rf_1)),replyHead(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(id(card(pub(sb_1),pub(ib_1))),id(card(pub(sa_1),pub(ia_1))))))),h1 = enc((pub(tr_1),cap(pub(ta_1),rr_1),cap(pub(ia_1),rf_1)),replyHead(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(id(card(pub(sb_1),pub(ib_1))),id(card(pub(sa_1),pub(ia_1))))),locked = enc(card(pub(sb_1),pub(ib_1)),offerKey(invitation_1,id(card(pub(sb_1),pub(ib_1)))),id(card(pub(sb_1),pub(ib_1)))),p = pub(wait_1),!1 = @sid]
+ta2_1 = ta2[w1 = enc(empty[],msg(checked(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1)),shared(pub(ta_1),rr_1),shared(pub(ia_1),rf_1),pub(ta_1),cap(pub(ta_1),rr_1),pub(ia_1),cap(pub(ia_1),rf_1))),direction(id(card(pub(sb_1),pub(ib_1))),id(card(pub(sa_1),pub(ia_1))),enc((pub(tr_1),cap(pub(ta_1),rr_1),cap(pub(ia_1),rf_1)),replyHead(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(id(card(pub(sb_1),pub(ib_1))),id(card(pub(sa_1),pub(ia_1))))))),h1 = enc((pub(tr_1),cap(pub(ta_1),rr_1),cap(pub(ia_1),rf_1)),replyHead(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(id(card(pub(sb_1),pub(ib_1))),id(card(pub(sa_1),pub(ia_1))))),locked = enc(card(pub(sb_1),pub(ib_1)),offerKey(invitation_1,id(card(pub(sb_1),pub(ib_1)))),id(card(pub(sb_1),pub(ib_1)))),p = pub(wait_1),!1 = @sid]
+@occ89_1 = @occ89[application = enc((stateDigest(fullView_1),payload[]),msg(later(later(turn(checked(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1)),shared(pub(ta_1),rr_1),shared(pub(ia_1),rf_1),pub(ta_1),cap(pub(ta_1),rr_1),pub(ia_1),cap(pub(ia_1),rf_1)),shared(pub(tr_1),r2_1),pub(tr_1),cap(pub(tr_1),r2_1))))),direction(id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),enc((pub(ta2_1),cap(pub(tr_1),r2_1)),nextHead(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))))))),data = enc((fullView_1,sign(grant(pub(issuer_1),pub(ml_1),prev_1,successor_1,membership_1,stateDigest(fullView_1)),issuer_1),sign(grant(pub(issuer_1),pub(ml_1),prev_1,successor_1,membership_1,stateDigest(fullView_1)),ml_1)),msg(later(turn(checked(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1)),shared(pub(ta_1),rr_1),shared(pub(ia_1),rf_1),pub(ta_1),cap(pub(ta_1),rr_1),pub(ia_1),cap(pub(ia_1),rf_1)),shared(pub(tr_1),r2_1),pub(tr_1),cap(pub(tr_1),r2_1)))),direction(id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),enc((pub(ta2_1),cap(pub(tr_1),r2_1)),nextHead(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))))))),body = enc(empty[],msg(turn(checked(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1)),shared(pub(ta_1),rr_1),shared(pub(ia_1),rf_1),pub(ta_1),cap(pub(ta_1),rr_1),pub(ia_1),cap(pub(ia_1),rf_1)),shared(pub(tr_1),r2_1),pub(tr_1),cap(pub(tr_1),r2_1))),direction(id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),enc((pub(ta2_1),cap(pub(tr_1),r2_1)),nextHead(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))))))),hh = enc((pub(ta2_1),cap(pub(tr_1),r2_1)),nextHead(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))))),w0 = enc(empty[],msg(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),direction(id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),enc((pub(ta_1),pub(ia_1)),hdr(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(cap(pub(wait_1),r_1),enc(card(pub(sa_1),pub(ia_1)),nameKey(shared(pub(wait_1),r_1),invitation_1,cap(pub(wait_1),r_1)),id(card(pub(sb_1),pub(ib_1)))))))),h0 = enc((pub(ta_1),pub(ia_1)),hdr(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(cap(pub(wait_1),r_1),enc(card(pub(sa_1),pub(ia_1)),nameKey(shared(pub(wait_1),r_1),invitation_1,cap(pub(wait_1),r_1)),id(card(pub(sb_1),pub(ib_1)))))),n0 = enc(card(pub(sa_1),pub(ia_1)),nameKey(shared(pub(wait_1),r_1),invitation_1,cap(pub(wait_1),r_1)),id(card(pub(sb_1),pub(ib_1)))),c0 = cap(pub(wait_1),r_1),!1 = @sid]
+@occ54_1 = @occ54[w1 = enc(empty[],msg(checked(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1)),shared(pub(ta_1),rr_1),shared(pub(ia_1),rf_1),pub(ta_1),cap(pub(ta_1),rr_1),pub(ia_1),cap(pub(ia_1),rf_1))),direction(id(card(pub(sb_1),pub(ib_1))),id(card(pub(sa_1),pub(ia_1))),enc((pub(tr_1),cap(pub(ta_1),rr_1),cap(pub(ia_1),rf_1)),replyHead(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(id(card(pub(sb_1),pub(ib_1))),id(card(pub(sa_1),pub(ia_1))))))),h1 = enc((pub(tr_1),cap(pub(ta_1),rr_1),cap(pub(ia_1),rf_1)),replyHead(start(shared(pub(wait_1),r_1),dh(sb_1,pub(sa_1)),invitation_1,id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),pub(wait_1),cap(pub(wait_1),r_1))),(id(card(pub(sb_1),pub(ib_1))),id(card(pub(sa_1),pub(ia_1))))),locked = enc(card(pub(sb_1),pub(ib_1)),offerKey(invitation_1,id(card(pub(sb_1),pub(ib_1)))),id(card(pub(sb_1),pub(ib_1)))),p = pub(wait_1),!1 = @sid]
+RESULT inj-event(resumed(x,y)) ==> inj-event(dispatched(x,y)) is true.
+-- Query event(received(a,b,c_1)) ==> event(peerOK(a,b,c_1)) && event(starterOK(a,b,c_1)) && event(wrote(a,b,c_1)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 168 rules (65 with conclusion selected). Queue: 20 rules.
+400 rules inserted. Base: 276 rules (77 with conclusion selected). Queue: 45 rules.
+600 rules inserted. Base: 351 rules (77 with conclusion selected). Queue: 26 rules.
+Starting query event(received(a,b,c_1)) ==> event(peerOK(a,b,c_1)) && event(starterOK(a,b,c_1)) && event(wrote(a,b,c_1))
+goal reachable: b-event(wrote(id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),cap(pub(wait_1),r_1))) && b-event(peerOK(id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),cap(pub(wait_1),r_1))) && b-event(starterOK(id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),cap(pub(wait_1),r_1))) -> event(received(id(card(pub(sa_1),pub(ia_1))),id(card(pub(sb_1),pub(ib_1))),cap(pub(wait_1),r_1)))
+Abbreviations:
+sa_1 = sa[!1 = @sid]
+ia_1 = ia[!1 = @sid]
+sb_1 = sb[!1 = @sid]
+ib_1 = ib[!1 = @sid]
+wait_1 = wait[!1 = @sid]
+invitation_1 = invitation[!1 = @sid]
+r_1 = r[locked = enc(card(pub(sb_1),pub(ib_1)),offerKey(invitation_1,id(card(pub(sb_1),pub(ib_1)))),id(card(pub(sb_1),pub(ib_1)))),p = pub(wait_1),!1 = @sid]
+RESULT event(received(a,b,c_1)) ==> event(peerOK(a,b,c_1)) && event(starterOK(a,b,c_1)) && event(wrote(a,b,c_1)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker(payload[]) is true.
+
+Query event(installed(x,y)) ==> event(authorized(y)) is true.
+
+Query event(resumed(x,y)) ==> event(installed(x,y)) && event(authorized(y)) is true.
+
+Query inj-event(resumed(x,y)) ==> inj-event(dispatched(x,y)) is true.
+
+Query event(received(a,b,c_1)) ==> event(peerOK(a,b,c_1)) && event(starterOK(a,b,c_1)) && event(wrote(a,b,c_1)) is true.
+
+--------------------------------------------------------------
+

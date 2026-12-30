@@ -1,0 +1,32 @@
+{
+  "ownership_schedules": [
+    1,
+    2,
+    6,
+    24,
+    120,
+    720
+  ],
+  "small_transfer_bytes": 8031,
+  "transfer_32_bytes": 13360,
+  "stress_32_80_bytes": 27622,
+  "wrong_field_rejections": 150,
+  "stored_transfers": 32,
+  "miss_33_from_last32_only": false,
+  "restored_missing_first_success": true,
+  "owner_chain_after_restart": true,
+  "replayed_snapshots_rejected": 30,
+  "source_sha256": {
+    "crypto.dart": "59f1f6f7e96534440bc86b5ef765b5a6e2a05165861f9cf895415bc29fce318a",
+    "protocol.dart": "9e8534552bc80dc2de9e4c47b6eae53f67c2c1adfb8f7a3d4c1491b30e42400e",
+    "ratchet.dart": "92932c43a996221427afa81336d8017baaac6601d116bed4262b2efef92e6fc7",
+    "dsa.dart": "57dcf2c116b0df6bf4a47be1aa45a00d08c307ede64448e583dd18816907a02b",
+    "files.dart": "ab8eae6221d127a3b9bf7d3b1427233cef1808561bd0090b985bc3a2a60ea78c",
+    "queue.js": "4a55c43745ad2f994730702e082e56585e3a24cb492f93abc051bd286846313e",
+    "node-db.js": "3f6e1863bae81e0b2bc6c08ef1260a49041d314403ef1392599311102cc44826",
+    "groups.dart": "12cdeab03b193eeec142a9dfc052070ed9836798aea39c69f82187a5c45abbb1",
+    "ageing.dart": "7bf781d39dd3a9937308dfcc598c6ba60bffde16a42fa312d82f67cf71b0bfe2",
+    "identity.dart": "178b6a86bd32f8bf9785f48121aabd48f0b0c38f7c207448e86b117bbdfb505e",
+    "store_groups.dart": "97b0d4f36f7ae916bad54c230d878216e55bbab45bec1781d44989b96f438ea2"
+  }
+}

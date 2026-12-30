@@ -1,0 +1,117 @@
+Doing expand get, insert and prove unique annotations... No change.
+Doing simplify (non-expanded game)... No change.
+Doing expand... No change.
+Doing remove assignments of findcond... No change.
+Doing simplify... Run simplify 1 time(s). Fixpoint reached.
+No change.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proof of (one-session) secrecy of rootKey failed:
+  rootKey is not defined only by restrictions or assignments.
+Proof of (one-session) secrecy of chainKey failed:
+  chainKey is not defined only by restrictions or assignments.
+Trying equivalence prf(F)... Transf. OK Proba. computed Transf. done Succeeded.
+Doing simplify (non-expanded game)... Done.
+Doing expand... Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Run simplify 1 time(s). Fixpoint reached.
+No change.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proved one-session secrecy of rootKey
+Proved secrecy of rootKey
+Proved one-session secrecy of chainKey
+Proved secrecy of chainKey
+===================== Proof starts =======================
+Initial state
+Game 1 is
+     start(context: info) :=
+     prk <-R block;
+     rootKey: block <- F(prk, one(context));
+     chainKey: block <- F(prk, two(rootKey, context));
+     nextHeader: block <- F(prk, three(chainKey, context));
+     return(nextHeader)
+
+
+Applying equivalence prf(F) [probability prfBound(time_1, 3)]
+  - Equivalence prf(F) with variables: prk -> k
+yields
+
+Game 2 is
+     start(context: info) :=
+     rootKey: block <- (x_O: input <- one(context); {6}find [unique]  else r <-R block; r);
+     chainKey: block <- (x_O_1: input <- two(rootKey, context); {14}if defined(x_O, r) && {15}(x_O_1 = x_O) then r else r_1 <-R block; r_1);
+     nextHeader: block <- (x_O_2: input <- three(chainKey, context); {26}find [unique]  suchthat defined(x_O, r) && {27}(x_O_2 = x_O) then r orfind  suchthat defined(x_O_1, r_1) && {31}(x_O_2 = x_O_1) then r_1 else r_2 <-R block; r_2);
+     return(nextHeader)
+
+
+Applying simplify (non-expanded game)
+  - Simplification pass
+    - Find at 6 removed (else branch kept if any)
+    - Replaced (x_O_1 = x_O) with false at 15
+    - Remove branch 1 in find at 14
+    - Find at 14 removed (else branch kept if any)
+    - Replaced (x_O_2 = x_O_1) with false at 31
+    - Remove branch 2 in find at 26
+    - Replaced (x_O_2 = x_O) with false at 27
+    - Remove branch 1 in find at 26
+    - Find at 26 removed (else branch kept if any)
+yields
+
+Game 3 is
+     start(context: info) :=
+     rootKey: block <- (x_O: input <- one(context); r <-R block; r);
+     chainKey: block <- (x_O_1: input <- two(rootKey, context); r_1 <-R block; r_1);
+     nextHeader: block <- (x_O_2: input <- three(chainKey, context); r_2 <-R block; r_2);
+     return(nextHeader)
+
+
+Applying expand
+  - Expand if/find/let
+yields
+
+Game 4 is
+     start(context: info) :=
+     x_O: input <- one(context);
+     r <-R block;
+     rootKey: block <- r;
+     x_O_1: input <- two(rootKey, context);
+     r_1 <-R block;
+     chainKey: block <- r_1;
+     x_O_2: input <- three(chainKey, context);
+     r_2 <-R block;
+     nextHeader: block <- r_2;
+     return(nextHeader)
+
+
+Applying remove assignments of findcond
+  - Remove assignments on x_O (definition removed, all usages removed)
+  - Remove assignments on rootKey (definition kept, all usages removed)
+  - Remove assignments on x_O_1 (definition removed, all usages removed)
+  - Remove assignments on chainKey (definition kept, all usages removed)
+  - Remove assignments on x_O_2 (definition removed, all usages removed)
+  - Remove assignments on nextHeader (definition removed, all usages removed)
+yields
+
+Game 5 is
+     start(context: info) :=
+     r <-R block;
+     rootKey: block <- r;
+     r_1 <-R block;
+     chainKey: block <- r_1;
+     r_2 <-R block;
+     return(r_2)
+
+
+Proved secrecy of chainKey in game 5
+Proved secrecy of rootKey in game 5
+Adv[Game 1: secrecy of chainKey] <= 2 * prfBound(time_1, 3) + Adv[Game 5: secrecy of chainKey]
+Adv[Game 5: secrecy of chainKey] <= 0
+RESULT Proved secrecy of chainKey up to probability 2 * prfBound(time_1, 3)
+Adv[Game 1: secrecy of rootKey] <= 2 * prfBound(time_1, 3) + Adv[Game 5: secrecy of rootKey]
+Adv[Game 5: secrecy of rootKey] <= 0
+RESULT Proved secrecy of rootKey up to probability 2 * prfBound(time_1, 3)
+RESULT time_1 = time(one) + time(two) + time(three) + time
+All queries proved.

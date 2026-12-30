@@ -1,0 +1,47 @@
+(* SASL for one pinned mailbox and domain. The relay creates a
+   fresh challenge for every authentication attempt. *)
+param Ns,Nv.
+type seedE [large,fixed].
+type seedM [large,fixed].
+type publicE [bounded].
+type publicM [bounded].
+type privateE [bounded].
+type privateM [bounded].
+type signatureE [bounded].
+type signatureM [bounded].
+type body [bounded].
+proba pe. proba pcE. proba pm. proba pcM.
+expand UF_CMA_det_signature(seedE,publicE,privateE,body,signatureE,skE,pkE,signE,checkE,pe,pcE).
+expand UF_CMA_proba_signature(seedM,publicM,privateM,body,signatureM,skM,pkM,signM,checkM,pm,pcM).
+
+type nonce [large,fixed].
+type mailbox [bounded].
+type domain [bounded].
+fun auth(domain,mailbox,nonce):body [data].
+const service:domain.
+const owner:mailbox.
+channel init,keys,request,response,beginAuth,challenge,finish,ready.
+event answered(nonce).
+event authenticated(nonce).
+query r:nonce; inj-event(authenticated(r)) ==> inj-event(answered(r)).
+process
+ in(init,());
+ new a:seedE; new b:seedM;
+ let x=skE(a) in let y=skM(b) in
+ let p=pkE(a) in let q=pkM(b) in
+ out(keys,(p,q));
+ ((! i<=Ns
+   in(request,r:nonce);
+   let m=auth(service,owner,r) in
+   event answered(r);
+   out(response,(signE(m,x),signM(m,y))))
+ |
+  (! j<=Nv
+   in(beginAuth,());
+   new z:nonce;
+   out(challenge,z);
+   in(finish,(e:signatureE,d:signatureM));
+   if checkE(auth(service,owner,z),p,e) then
+   if checkM(auth(service,owner,z),q,d) then
+   event authenticated(z);
+   out(ready,())))

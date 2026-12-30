@@ -1,0 +1,162 @@
+Process 0 (that is, the initial process):
+{1}!
+{2}new ed: key;
+{3}new ml: key;
+{4}new hybrid: bitstring;
+{5}new domain: bitstring;
+{6}new client: bitstring;
+{7}new server: bitstring;
+{8}let id: bitstring = identity(pub(ed),pub(ml),hybrid) in
+{9}out(net, (pub(ed),pub(ml),hybrid,domain,id));
+(
+    {10}new nonce: bitstring;
+    {11}new seq: bitstring;
+    {12}new body: bitstring;
+    {13}out(net, nonce);
+    {14}in(net, (x: bitstring,y: bitstring));
+    {15}if (check(x,pub(ed)) = auth(domain,id,nonce)) then
+    {16}if (check(y,pub(ml)) = auth(domain,id,nonce)) then
+    {17}event bound(domain,id,nonce);
+    {18}event queued(id,seq,body);
+    {19}out(net, tls(record(id,seq,body),server));
+    {20}in(net, r: bitstring);
+    {21}if (unwrap(r,client) = receipt(id,seq)) then
+    {22}event erased(id,seq,body)
+) | (
+    {23}in(net, z: bitstring);
+    {24}let m: bitstring = auth(domain,id,z) in
+    {25}event answered(domain,id,z);
+    {26}out(net, (sign(m,ed),sign(m,ml)));
+    {27}in(net, t: bitstring);
+    {28}let record(=id,n: bitstring,d: bitstring) = unwrap(t,server) in
+    {29}in(net, commit: bool);
+    {30}if (commit = true) then
+        {31}event durable(id,n,d);
+        {32}event acknowledged(id,n,d);
+        {33}out(net, tls(receipt(id,n),client))
+    else
+        {34}event discarded(id,n,d);
+        {35}event acknowledged(id,n,d);
+        {36}out(net, tls(receipt(id,n),client))
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}!
+{2}new ed: key;
+{3}new ml: key;
+{4}new hybrid: bitstring;
+{5}new domain: bitstring;
+{6}new client: bitstring;
+{7}new server: bitstring;
+{8}let id: bitstring = identity(pub(ed),pub(ml),hybrid) in
+{9}out(net, (pub(ed),pub(ml),hybrid,domain,id));
+(
+    {10}new nonce: bitstring;
+    {11}new seq: bitstring;
+    {12}new body: bitstring;
+    {13}out(net, nonce);
+    {14}in(net, (x: bitstring,y: bitstring));
+    {15}if (check(x,pub(ed)) = auth(domain,id,nonce)) then
+    {16}if (check(y,pub(ml)) = auth(domain,id,nonce)) then
+    {17}event bound(domain,id,nonce);
+    {18}event queued(id,seq,body);
+    {19}out(net, tls(record(id,seq,body),server));
+    {20}in(net, r: bitstring);
+    {21}if (unwrap(r,client) = receipt(id,seq)) then
+    {22}event erased(id,seq,body)
+) | (
+    {23}in(net, z: bitstring);
+    {25}event answered(domain,id,z);
+    {24}let m: bitstring = auth(domain,id,z) in
+    {26}out(net, (sign(m,ed),sign(m,ml)));
+    {27}in(net, t: bitstring);
+    {28}let record(=id,n: bitstring,d: bitstring) = unwrap(t,server) in
+    {29}in(net, commit: bool);
+    {30}if (commit = true) then
+        {31}event durable(id,n,d);
+        {32}event acknowledged(id,n,d);
+        {33}out(net, tls(receipt(id,n),client))
+    else
+        {34}event discarded(id,n,d);
+        {35}event acknowledged(id,n,d);
+        {36}out(net, tls(receipt(id,n),client))
+)
+
+-- Query inj-event(erased(a,b,c)) ==> inj-event(acknowledged(a,b,c)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query inj-event(erased(a,b,c)) ==> inj-event(acknowledged(a,b,c))
+goal reachable: b-inj-event(acknowledged(identity(pub(ed_1),pub(ml_1),hybrid_1),seq_1,body_1),@occ32_1) && attacker(z_1) -> inj-event(erased(identity(pub(ed_1),pub(ml_1),hybrid_1),seq_1,body_1),@occ22_1)
+The 1st hypothesis occurs strictly before the conclusion.
+The 2nd hypothesis occurs before the conclusion.
+Abbreviations:
+ed_1 = ed[!1 = @sid]
+ml_1 = ml[!1 = @sid]
+hybrid_1 = hybrid[!1 = @sid]
+seq_1 = seq[!1 = @sid]
+body_1 = body[!1 = @sid]
+client_1 = client[!1 = @sid]
+domain_1 = domain[!1 = @sid]
+nonce_1 = nonce[!1 = @sid]
+@occ22_1 = @occ22[r = tls(receipt(identity(pub(ed_1),pub(ml_1),hybrid_1),seq_1),client_1),y = sign(auth(domain_1,identity(pub(ed_1),pub(ml_1),hybrid_1),nonce_1),ml_1),x = sign(auth(domain_1,identity(pub(ed_1),pub(ml_1),hybrid_1),nonce_1),ed_1),!1 = @sid]
+server_1 = server[!1 = @sid]
+@occ32_1 = @occ32[commit = true,t = tls(record(identity(pub(ed_1),pub(ml_1),hybrid_1),seq_1,body_1),server_1),z = z_1,!1 = @sid]
+goal reachable: commit_1 ≠ true && b-inj-event(acknowledged(identity(pub(ed_1),pub(ml_1),hybrid_1),seq_1,body_1),@occ35_1) && attacker(commit_1) && attacker(z_1) -> inj-event(erased(identity(pub(ed_1),pub(ml_1),hybrid_1),seq_1,body_1),@occ22_1)
+The 1st hypothesis occurs strictly before the conclusion.
+The 2nd, 3rd hypotheses occur before the conclusion.
+Abbreviations:
+ed_1 = ed[!1 = @sid]
+ml_1 = ml[!1 = @sid]
+hybrid_1 = hybrid[!1 = @sid]
+seq_1 = seq[!1 = @sid]
+body_1 = body[!1 = @sid]
+client_1 = client[!1 = @sid]
+domain_1 = domain[!1 = @sid]
+nonce_1 = nonce[!1 = @sid]
+@occ22_1 = @occ22[r = tls(receipt(identity(pub(ed_1),pub(ml_1),hybrid_1),seq_1),client_1),y = sign(auth(domain_1,identity(pub(ed_1),pub(ml_1),hybrid_1),nonce_1),ml_1),x = sign(auth(domain_1,identity(pub(ed_1),pub(ml_1),hybrid_1),nonce_1),ed_1),!1 = @sid]
+server_1 = server[!1 = @sid]
+@occ35_1 = @occ35[commit = commit_1,t = tls(record(identity(pub(ed_1),pub(ml_1),hybrid_1),seq_1,body_1),server_1),z = z_1,!1 = @sid]
+RESULT inj-event(erased(a,b,c)) ==> inj-event(acknowledged(a,b,c)) is true.
+-- Query event(erased(a,b,c)) ==> event(durable(a,b,c)) || event(discarded(a,b,c)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(erased(a,b,c)) ==> event(durable(a,b,c)) || event(discarded(a,b,c))
+goal reachable: b-event(durable(identity(pub(ed_1),pub(ml_1),hybrid_1),seq_1,body_1)) -> event(erased(identity(pub(ed_1),pub(ml_1),hybrid_1),seq_1,body_1))
+Abbreviations:
+ed_1 = ed[!1 = @sid]
+ml_1 = ml[!1 = @sid]
+hybrid_1 = hybrid[!1 = @sid]
+seq_1 = seq[!1 = @sid]
+body_1 = body[!1 = @sid]
+goal reachable: b-event(discarded(identity(pub(ed_1),pub(ml_1),hybrid_1),seq_1,body_1)) -> event(erased(identity(pub(ed_1),pub(ml_1),hybrid_1),seq_1,body_1))
+Abbreviations:
+ed_1 = ed[!1 = @sid]
+ml_1 = ml[!1 = @sid]
+hybrid_1 = hybrid[!1 = @sid]
+seq_1 = seq[!1 = @sid]
+body_1 = body[!1 = @sid]
+RESULT event(erased(a,b,c)) ==> event(durable(a,b,c)) || event(discarded(a,b,c)) is true.
+-- Query event(acknowledged(a,b,c)) ==> event(queued(a,b,c)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(acknowledged(a,b,c)) ==> event(queued(a,b,c))
+goal reachable: b-event(queued(identity(pub(ed_1),pub(ml_1),hybrid_1),seq_1,body_1)) -> event(acknowledged(identity(pub(ed_1),pub(ml_1),hybrid_1),seq_1,body_1))
+Abbreviations:
+ed_1 = ed[!1 = @sid]
+ml_1 = ml[!1 = @sid]
+hybrid_1 = hybrid[!1 = @sid]
+seq_1 = seq[!1 = @sid]
+body_1 = body[!1 = @sid]
+RESULT event(acknowledged(a,b,c)) ==> event(queued(a,b,c)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query inj-event(erased(a,b,c)) ==> inj-event(acknowledged(a,b,c)) is true.
+
+Query event(erased(a,b,c)) ==> event(durable(a,b,c)) || event(discarded(a,b,c)) is true.
+
+Query event(acknowledged(a,b,c)) ==> event(queued(a,b,c)) is true.
+
+--------------------------------------------------------------
+

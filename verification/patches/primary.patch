@@ -1,0 +1,1053 @@
+--- a/app/lib/chats/chat_screen.dart
++++ b/app/lib/chats/chat_screen.dart
+@@ -30,6 +30,7 @@
+ import '../core/transport.dart';
+ import '../links/link_text.dart';
+ import '../looks/bubble/bubble.dart';
++import '../looks/look_kit.dart' show Person;
+ import '../links/video_card.dart';
+ import '../links/giphy.dart';
+ import '../links/gif_card.dart';
+@@ -49,6 +50,57 @@
+ import 'reply.dart';
+ import 'tor_line.dart';
+ import 'typing_hearts.dart';
++
++/// Keep the sender visible while the history scrolls and the keyboard opens.
++class _ChatIdentity extends StatelessWidget {
++  final Chat chat;
++  const _ChatIdentity(this.chat);
++
++  @override
++  Widget build(BuildContext context) {
++    final skin = context.skin;
++    final identity = StoreScope.of(context).displayedIdentity(chat);
++    if (identity == null) return const SizedBox.shrink();
++    final me = identity.person;
++    final label = identity.alias ? 'Alias' : 'Profile';
++    final group = chat.group != null;
++    final prefix = group
++        ? 'In ${chat.title} you’re '
++        : '${chat.title} knows you as ';
++    final text = skin.rowNote.copyWith(fontSize: 12.5, color: skin.ink);
++    return ColoredBox(
++      color: skin.card,
++      child: Padding(
++        padding: const EdgeInsets.fromLTRB(14, 5, 14, 4),
++        child: Row(
++          children: [
++            if (group && me.face.contains('|'))
++              Icon(Icons.person_outline, size: 20, color: skin.accent)
++            else
++              skin.kit.picture(context, Person(me.face, me.name), 20),
++            const SizedBox(width: 7),
++            Expanded(
++              child: Text.rich(
++                TextSpan(
++                  text: prefix,
++                  children: [
++                    TextSpan(
++                      text: me.name,
++                      style: const TextStyle(fontWeight: FontWeight.bold),
++                    ),
++                  ],
++                ),
++                style: text,
++              ),
++            ),
++            const SizedBox(width: 8),
++            Text(label, style: text.copyWith(color: skin.muted, fontSize: 11)),
++          ],
++        ),
++      ),
++    );
++  }
++}
+
+ class ChatScreen extends StatefulWidget {
+   final Chat chat;
+@@ -660,6 +712,7 @@
+                     ),
+                   if (chat.broken && chat.direct && !chat.request)
+                     _Broken(chat, tight: _tray),
++                  if (chat.open && !chat.isDemo) _ChatIdentity(chat),
+                   if (chat.request)
+                     _Request(chat)
+                   else if (!chat.open)
+--- a/app/lib/chats/group_page.dart
++++ b/app/lib/chats/group_page.dart
+@@ -236,8 +236,8 @@
+   final Set<Chat> chosen;
+   final ValueChanged<Chat> onTap;
+   final List<Chat> friends;
+-  final Set<Chat> allowed;
+-  const _Friends(this.friends, this.chosen, this.allowed, this.onTap);
++  final Map<Chat, GroupInviteChoice> choices;
++  const _Friends(this.friends, this.chosen, this.choices, this.onTap);
+
+   static List<Chat> of(Store store) => [
+     for (final c in store.friends)
+@@ -266,11 +266,16 @@
+           for (final c in friends)
+             CheckboxListTile(
+               contentPadding: EdgeInsets.zero,
+-              value: allowed.contains(c) && chosen.contains(c),
+-              onChanged: allowed.contains(c) ? (_) => onTap(c) : null,
+-              subtitle: allowed.contains(c)
+-                  ? null
+-                  : const Text('Use a separate link'),
++              value: chosen.contains(c),
++              onChanged: chosen.contains(c) || choices.containsKey(c)
++                  ? (_) => onTap(c)
++                  : null,
++              subtitle: Text(switch (choices[c]) {
++                null => 'Chat unavailable',
++                final choice when choice.needsLink =>
++                  'One-use link · They know you as ${choice.sender.name}',
++                final choice => 'Invite in chat as ${choice.sender.name}',
++              }),
+               secondary: ProfilePicture(c.face, c.title, size: 44),
+               title: Text(c.title, style: context.skin.rowTitle),
+             ),
+@@ -305,7 +310,7 @@
+
+ class _PeopleSheetState extends State<_PeopleSheet> {
+   final _name = TextEditingController();
+-  final _chosen = <Chat>{};
++  final _chosen = <Chat, GroupInviteChoice>{};
+   var _busy = false;
+   SeenAs? _as;
+
+@@ -315,43 +320,88 @@
+     super.dispose();
+   }
+
++  GroupInviteChoice? _choice(Store store, Chat c) =>
++      store.groupInviteChoice(c, group: widget.chat, creatingAs: _as);
++
++  void _toggle(Chat friend) {
++    final choice = _choice(StoreScope.read(context), friend);
++    setState(() {
++      if (_chosen.remove(friend) == null && choice != null) {
++        _chosen[friend] = choice;
++      }
++    });
++  }
++
+   Future<void> _done({bool showLink = false}) async {
++    if (_busy) return;
+     final store = StoreScope.read(context);
+     if (!store.online) return toast(context, _offline);
+-    final chosen = _chosen.toList();
+-    if (chosen.any(
+-      (c) => !store.canInviteDirectly(c, group: widget.chat, creatingAs: _as),
+-    )) {
+-      return toast(context, 'Check your identity before inviting people.');
++    final chosen = _chosen.values.toList();
++    if (chosen.any((choice) => choice != _choice(store, choice.friend))) {
++      setState(
++        () => _chosen.removeWhere(
++          (friend, choice) => choice != _choice(store, friend),
++        ),
++      );
++      return toast(context, 'Identity changed. Select the chat again.');
+     }
+     setState(() => _busy = true);
+     var chat = widget.chat;
+-    var ok = true;
+-    if (chat == null) {
+-      chat = await store.createGroup(_name.text, chosen, as: _as);
+-    } else {
+-      for (final friend in chosen) {
+-        ok = await store.inviteToGroup(chat, friend) && ok;
++    final failed = <String>[];
++    final links = chosen.where((choice) => choice.needsLink).toList();
++    try {
++      chat ??= await store.createGroup(_name.text, const [], as: _as);
++      if (!mounted) return;
++      if (chat == null) return toast(context, _whyNot(context));
++      for (final choice in chosen.where((choice) => !choice.needsLink)) {
++        try {
++          if (await store.inviteToGroup(
++            chat,
++            choice.friend,
++            expected: choice,
++          )) {
++            _chosen.remove(choice.friend);
++            continue;
++          }
++        } on Exception {
++          // A relay or storage error for one chat must not resend earlier invites.
++        }
++        failed.add(choice.friend.title);
+       }
++      if (!mounted) return;
++      if (links.isNotEmpty) {
++        final group = chat;
++        await showModalBottomSheet<void>(
++          context: context,
++          showDragHandle: true,
++          isScrollControlled: true,
++          useSafeArea: true,
++          builder: (_) => _IndividualLinks(group, links),
++        );
++        if (!mounted) return;
++        _chosen.removeWhere((_, choice) => choice.needsLink);
++      }
++      if (failed.isNotEmpty) {
++        toast(
++          context,
++          'Couldn’t invite ${failed.join(', ')}. Try again in Add people.',
++        );
++        if (widget.chat != null) return;
++      } else if (showLink) {
++        await _showGroupLink(context, chat);
++        if (!mounted) return;
++      } else if (widget.chat != null && chosen.length > links.length) {
++        toast(
++          context,
++          chosen.length - links.length == 1
++              ? 'Invitation sent'
++              : 'Invitations sent',
++        );
++      }
++      Navigator.pop(context, chat);
++    } finally {
++      if (mounted) setState(() => _busy = false);
+     }
+-    if (!mounted) return;
+-    setState(() => _busy = false);
+-    if (chat == null) {
+-      return toast(context, _whyNot(context));
+-    }
+-    if (!ok) {
+-      return toast(
+-        context,
+-        'Could not send every invitation. Check your connection and identity.',
+-      );
+-    }
+-    if (showLink) {
+-      await _showGroupLink(context, chat);
+-      if (!mounted) return;
+-    } else if (widget.chat != null) {
+-      toast(context, 'Invitation sent');
+-    }
+-    Navigator.pop(context, chat);
+   }
+
+   @override
+@@ -359,13 +409,14 @@
+     final fresh = widget.chat == null;
+     final store = StoreScope.of(context);
+     final friends = _Friends.of(store);
+-    final allowed = friends
+-        .where(
+-          (c) =>
+-              store.canInviteDirectly(c, group: widget.chat, creatingAs: _as),
+-        )
+-        .toSet();
+-    final separate = allowed.length != friends.length;
++    final choices = {
++      for (final friend in friends) friend: ?_choice(store, friend),
++    };
++    final links = _chosen.values.where((choice) => choice.needsLink).length;
++    final direct = _chosen.length - links;
++    final separate =
++        choices.length != friends.length ||
++        choices.values.any((choice) => choice.needsLink);
+     return Padding(
+       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+       child: SafeArea(
+@@ -403,29 +454,32 @@
+                   ),
+                   const SizedBox(height: 12),
+                 ],
+-                _Friends(
+-                  friends,
+-                  _chosen,
+-                  allowed,
+-                  (c) =>
+-                      setState(() => _chosen.remove(c) ? null : _chosen.add(c)),
+-                ),
++                if (!fresh) ...[
++                  Text(
++                    'In the group you’re ${widget.chat!.group!.myself?.name ?? store.profile.name}',
++                    style: context.skin.rowNote,
++                    textAlign: TextAlign.center,
++                  ),
++                  const SizedBox(height: 8),
++                ],
++                _Friends(friends, _chosen.keys.toSet(), choices, _toggle),
+                 const SizedBox(height: 12),
+-                if (separate) ...[
+-                  Text(
+-                    'Sending an invite in a chat where you use a different identity would connect the two. Share the group QR code or link separately.',
+-                    textAlign: TextAlign.center,
+-                    style: context.skin.rowNote,
+-                  ),
+-                  const SizedBox(height: 12),
+-                ],
+                 ListenableBuilder(
+                   listenable: _name,
+                   builder: (_, _) => BigButton(
+-                    fresh ? 'Make group' : 'Invite',
++                    _busy
++                        ? (direct == 0 ? 'Preparing…' : 'Sending invites…')
++                        : fresh
++                        ? 'Make group'
++                        : links == 0
++                        ? 'Invite'
++                        : direct == 0
++                        ? (links == 1
++                              ? 'Get one-use link'
++                              : 'Get one-use links')
++                        : 'Invite and get links',
+                     onPressed:
+                         _busy ||
+-                            !allowed.containsAll(_chosen) ||
+                             (fresh
+                                 ? Group.cleanTitle(_name.text).isEmpty
+                                 : _chosen.isEmpty)
+@@ -452,7 +506,11 @@
+                   ),
+                 if (_chosen.isNotEmpty)
+                   Text(
+-                    'The invitation will appear in your existing private chat.',
++                    links == 0
++                        ? 'Each invite goes to the private chat you selected.'
++                        : direct == 0
++                        ? 'You’ll share each link yourself. Nothing is sent in these chats.'
++                        : 'Only matching identities get a chat invite. You’ll share the other links yourself.',
+                     textAlign: TextAlign.center,
+                     style: context.skin.rowNote,
+                   ),
+@@ -461,6 +519,150 @@
+           ),
+         ),
+       ),
++    );
++  }
++}
++
++/// Friend labels live only in this sheet. They never enter an invitation.
++class _IndividualLinks extends StatefulWidget {
++  final Chat group;
++  final List<GroupInviteChoice> choices;
++  const _IndividualLinks(this.group, this.choices);
++
++  @override
++  State<_IndividualLinks> createState() => _IndividualLinksState();
++}
++
++class _IndividualLinksState extends State<_IndividualLinks> {
++  final _links = <Chat, String>{};
++  Chat? _busy, _copied, _failed;
++
++  Future<void> _use(GroupInviteChoice choice, {Rect? shareFrom}) async {
++    if (_busy != null) return;
++    final store = StoreScope.read(context), friend = choice.friend;
++    final route = ModalRoute.of(context);
++    setState(() {
++      _busy = friend;
++      _failed = null;
++    });
++    try {
++      final link =
++          _links[friend] ??
++          await store.privateGroupLink(widget.group, expected: choice);
++      if (!mounted || route?.isCurrent != true) return;
++      if (link == null ||
++          store.groupInviteChoice(friend, group: widget.group) != choice) {
++        setState(() => _failed = friend);
++        return;
++      }
++      _links[friend] = link;
++      if (shareFrom == null) {
++        await Clipboard.setData(ClipboardData(text: link));
++        if (mounted) setState(() => _copied = friend);
++      } else {
++        await SharePlus.instance.share(
++          ShareParams(text: link, sharePositionOrigin: shareFrom),
++        );
++      }
++    } on Exception {
++      if (mounted) setState(() => _failed = friend);
++    } finally {
++      if (mounted) setState(() => _busy = null);
++    }
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final store = StoreScope.of(context), skin = context.skin;
++    final group = widget.group;
++    return SafeArea(
++      child: SingleChildScrollView(
++        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
++        child: Column(
++          crossAxisAlignment: CrossAxisAlignment.stretch,
++          children: [
++            Text(
++              'One-use links',
++              textAlign: TextAlign.center,
++              style: Theme.of(context).textTheme.titleLarge,
++            ),
++            const SizedBox(height: 8),
++            Text(
++              'In ${group.title} you’re ${widget.choices.first.member.name}. No invite was sent in the chats below.',
++              textAlign: TextAlign.center,
++              style: skin.rowTitle,
++            ),
++            const SizedBox(height: 8),
++            Text(
++              'Share each link privately. The first person to open it can join without approval. Sending it in an existing chat reveals who sent it.',
++              textAlign: TextAlign.center,
++              style: skin.rowNote,
++            ),
++            const SizedBox(height: 16),
++            for (final choice in widget.choices)
++              if (store.groupInviteChoice(choice.friend, group: group) ==
++                  choice)
++                _row(choice)
++              else
++                const Text('This invitation is no longer available.'),
++            TextButton(
++              onPressed: () => Navigator.pop(context),
++              child: const Text('Done'),
++            ),
++          ],
++        ),
++      ),
++    );
++  }
++
++  Widget _row(GroupInviteChoice choice) {
++    final friend = choice.friend;
++    return Column(
++      children: [
++        ListTile(
++          contentPadding: EdgeInsets.zero,
++          leading: ProfilePicture(friend.face, friend.title, size: 42),
++          title: Text(friend.title, style: context.skin.rowTitle),
++          subtitle: Text(
++            'They know you as ${choice.sender.name}',
++            style: context.skin.rowNote,
++          ),
++        ),
++        if (_busy == friend)
++          const LinkProgress()
++        else
++          Wrap(
++            spacing: 12,
++            children: [
++              TextButton.icon(
++                icon: Icon(
++                  _copied == friend ? Icons.check : Icons.copy_rounded,
++                ),
++                onPressed: _busy == null ? () => _use(choice) : null,
++                label: Text(_copied == friend ? 'Copied' : 'Copy link'),
++              ),
++              Builder(
++                builder: (button) => TextButton.icon(
++                  icon: const Icon(Icons.share_outlined),
++                  onPressed: _busy != null
++                      ? null
++                      : () {
++                          final box = button.findRenderObject() as RenderBox;
++                          _use(
++                            choice,
++                            shareFrom:
++                                box.localToGlobal(Offset.zero) & box.size,
++                          );
++                        },
++                  label: const Text('Share link'),
++                ),
++              ),
++            ],
++          ),
++        if (_failed == friend)
++          const Text('Couldn’t prepare the link. Try again.'),
++        const Divider(),
++      ],
+     );
+   }
+ }
+--- a/app/lib/core/store.dart
++++ b/app/lib/core/store.dart
+@@ -711,6 +711,25 @@
+   /// The name and picture you chose for this chat. Null when they get those in
+   /// Profile.
+   SeenAs? seenAs(Chat c) => transport?.seenAs(c.id);
++
++  /// Local presentation only. Keep the profile distinct from an explicit
++  /// alias, even if someone chose the same name and picture.
++  ({SeenAs person, bool alias})? displayedIdentity(Chat c) {
++    final line = transport;
++    if (line == null ||
++        c.request ||
++        c.isDemo ||
++        c.sealed ||
++        c.hidden && !hiddenOpen ||
++        c.group?.isIn == false ||
++        c.direct && !line.reaches(c.id))
++      return null;
++    final alias = seenAs(c);
++    return (
++      person: alias ?? (name: profile.name, face: profile.face),
++      alias: alias != null,
++    );
++  }
+
+   /// The same for an invite nobody has used.
+   SeenAs? invitedAs(Invite invite) => transport?.seenAs(invite.id);
+--- a/app/lib/core/store_groups.dart
++++ b/app/lib/core/store_groups.dart
+@@ -1,4 +1,18 @@
+ part of 'store.dart';
++
++/// Captured for one selected conversation. A profile and a custom alias
++/// remain separate choices even if they have identical names and pictures.
++typedef GroupInviteChoice = ({
++  Chat friend,
++  SeenAs sender,
++  bool customSender,
++  SeenAs member,
++  bool customMember,
++});
++
++extension GroupInviteIdentity on GroupInviteChoice {
++  bool get needsLink => customSender != customMember || sender != member;
++}
+
+ /// Groups: who is in, and getting every word to each of them. The rules are in
+ /// groups.dart.
+@@ -67,40 +81,64 @@
+     return c;
+   }
+
+-  /// A direct invitation always identifies the sender of the private chat.
+-  /// A custom identity stays separate even if its name matches Profile.
+-  bool canInviteDirectly(Chat friend, {Chat? group, SeenAs? creatingAs}) {
++  /// The invite card always travels in the selected private chat.
++  /// Members see the group name and picture chosen separately.
++  GroupInviteChoice? groupInviteChoice(
++    Chat friend, {
++    Chat? group,
++    SeenAs? creatingAs,
++  }) {
+     if (!friend.direct ||
+         friend.request ||
++        friend.sealed ||
++        _blocked.contains(friend.id) ||
+         chatById(friend.id) != friend ||
+         transport?.reaches(friend.id) != true) {
++      return null;
++    }
++    final custom = group == null ? creatingAs : seenAs(group);
++    final member = custom ?? (name: profile.name, face: profile.face);
++    if (group != null) {
++      final g = group.group;
++      if (g == null ||
++          !g.isOwner ||
++          g.full ||
++          group.sealed ||
++          chatById(group.id) != group ||
++          transport?.groupIdentity(group.id)?.id != g.me ||
++          g.myself?.name != member.name ||
++          g.myself?.face != _drawnOnly(member.face)) {
++        return null;
++      }
++    }
++    return (
++      friend: friend,
++      sender: _me(friend),
++      customSender: seenAs(friend) != null,
++      member: member,
++      customMember: custom != null,
++    );
++  }
++
++  /// A direct invite must always match. Selecting a different identity in
++  /// the picker only permits making a separate link, never sending a card.
++  Future<bool> inviteToGroup(
++    Chat c,
++    Chat friend, {
++    GroupInviteChoice? expected,
++  }) async {
++    final choice = groupInviteChoice(friend, group: c);
++    if (choice == null ||
++        choice.needsLink ||
++        expected != null && expected != choice) {
+       return false;
+     }
+-    if (group == null) return seenAs(friend) == creatingAs;
+-    final g = group.group;
+-    if (g == null ||
+-        !g.isOwner ||
+-        g.full ||
+-        chatById(group.id) != group ||
+-        transport?.groupIdentity(group.id)?.id != g.me) {
+-      return false;
+-    }
+-    final me = _me(group);
+-    return seenAs(friend) == seenAs(group) &&
+-        g.myself?.name == me.name &&
+-        g.myself?.face == _drawnOnly(me.face);
+-  }
+-
+-  /// Only matching identities may use the existing private conversation.
+-  Future<bool> inviteToGroup(Chat c, Chat friend) async {
+-    if (!canInviteDirectly(friend, group: c)) return false;
+-    final line = transport!;
+-    final identity = _me(c);
++    final line = transport!, title = c.name;
+     final made = await line.groupLink(c.id, once: true);
+     if (made == null) return false;
+     if (line != transport ||
+-        identity != _me(c) ||
+-        !canInviteDirectly(friend, group: c)) {
++        title != c.name ||
++        choice != groupInviteChoice(friend, group: c)) {
+       await line.dropLinks(c.id, only: made.id);
+       return false;
+     }
+@@ -110,12 +148,23 @@
+   }
+
+   /// A preapproved invitation that can be shared independently of a DM.
+-  Future<String?> privateGroupLink(Chat c) async {
++  Future<String?> privateGroupLink(
++    Chat c, {
++    GroupInviteChoice? expected,
++  }) async {
+     final g = c.group, line = transport;
+-    if (g == null || line == null || !g.isOwner || g.full) return null;
++    bool changed() =>
++        expected != null &&
++        expected != groupInviteChoice(expected.friend, group: c);
++    if (g == null || line == null || !g.isOwner || g.full || changed())
++      return null;
+     final made = await line.groupLink(c.id, once: true);
+     if (made == null) return null;
+-    if (line != transport || !g.isOwner || g.full || chatById(c.id) != c) {
++    if (line != transport ||
++        !g.isOwner ||
++        g.full ||
++        chatById(c.id) != c ||
++        changed()) {
+       await line.dropLinks(c.id, only: made.id);
+       return null;
+     }
+--- a/app/lib/home.dart
++++ b/app/lib/home.dart
+@@ -185,6 +185,7 @@
+                   ChatsScreen(dropped: _dropped, locking: _locking),
+                   const PacksScreen(),
+                   ProfileScreen(
++                    key: ValueKey((_tab == 2, store.hiddenOpen)),
+                     onUpdateAvailable: () {
+                       if (_tab == 2) _go(0);
+                     },
+--- a/app/lib/profile/profile_screen.dart
++++ b/app/lib/profile/profile_screen.dart
+@@ -14,6 +14,9 @@
+ import '../chats/pattern_lock.dart';
+ import '../core/battery.dart';
+ import '../core/haptics.dart';
++import '../core/models.dart' show Chat;
++import '../core/identity.dart' show SeenAs;
++import '../faces/face.dart' show friendFace;
+ import '../core/sound.dart';
+ import '../core/store.dart';
+ import '../core/phone.dart';
+@@ -141,6 +144,11 @@
+                   padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+                   child: Column(
+                     children: [
++                      _Card(
++                        children: [
++                          _Identities(key: ValueKey(store.hiddenOpen)),
++                        ],
++                      ),
+                       _Card(
+                         title: 'Notifications',
+                         children: [
+@@ -354,6 +362,160 @@
+   }
+ }
+
++typedef _Identity = ({SeenAs person, bool alias});
++
++/// An on-demand view of the visible chats. No directory is saved or sent.
++class _Identities extends StatefulWidget {
++  const _Identities({super.key});
++
++  @override
++  State<_Identities> createState() => _IdentitiesState();
++}
++
++class _IdentitiesState extends State<_Identities> with WidgetsBindingObserver {
++  bool _open = false;
++  _Identity? _expanded;
++
++  @override
++  void initState() {
++    super.initState();
++    WidgetsBinding.instance.addObserver(this);
++  }
++
++  @override
++  void dispose() {
++    WidgetsBinding.instance.removeObserver(this);
++    super.dispose();
++  }
++
++  void _toggle() => setState(() {
++    _open = !_open;
++    _expanded = null;
++  });
++
++  @override
++  void didChangeAppLifecycleState(AppLifecycleState state) {
++    if (_open && state != AppLifecycleState.resumed) _toggle();
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final store = StoreScope.of(context), skin = context.skin;
++    final circles = <_Identity, List<Chat>>{};
++    if (_open) {
++      for (final chat in store.friends) {
++        final identity = store.displayedIdentity(chat);
++        if (identity != null) (circles[identity] ??= []).add(chat);
++      }
++    }
++    return Column(
++      children: [
++        _Row(
++          Cute.profile,
++          'My identities',
++          onTap: _toggle,
++          action: _open ? Icons.expand_less : Icons.expand_more,
++        ),
++        if (_open) ...[
++          Padding(
++            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
++            child: Text(
++              circles.isEmpty
++                  ? 'Your names and pictures will appear here when you connect.'
++                  : 'Grouped by the name and picture you use. Each connection has its own ID.',
++              style: skin.rowNote,
++            ),
++          ),
++          for (final entry in circles.entries) ...[
++            const Divider(height: 1),
++            _identity(entry.key, entry.value),
++          ],
++        ],
++      ],
++    );
++  }
++
++  Widget _identity(_Identity identity, List<Chat> chats) {
++    final skin = context.skin, person = identity.person;
++    final expanded = _expanded == identity;
++    final label = identity.alias ? 'Alias' : 'Profile';
++    final n = chats.length;
++    return Column(
++      children: [
++        ListTile(
++          leading: skin.kit.picture(
++            context,
++            Person(person.face, person.name),
++            40,
++          ),
++          title: Text(person.name, style: skin.rowTitle),
++          subtitle: Text(
++            '$label · $n ${n == 1 ? 'chat' : 'chats'}',
++            style: skin.rowNote,
++          ),
++          trailing: Icon(
++            expanded ? Icons.expand_less : Icons.expand_more,
++            color: skin.accent,
++          ),
++          onTap: () => setState(() => _expanded = expanded ? null : identity),
++        ),
++        if (expanded)
++          for (final c in chats)
++            Padding(
++              padding: const EdgeInsets.fromLTRB(26, 0, 16, 12),
++              child: Column(
++                crossAxisAlignment: CrossAxisAlignment.start,
++                children: [
++                  Row(
++                    children: [
++                      if (c.group == null)
++                        skin.kit.picture(context, Person(c.face, c.title), 30)
++                      else
++                        Icon(
++                          Icons.group_outlined,
++                          size: 30,
++                          color: skin.accent,
++                        ),
++                      const SizedBox(width: 10),
++                      Expanded(child: Text(c.title, style: skin.rowTitle)),
++                    ],
++                  ),
++                  if (c.group case final g? when g.others.isNotEmpty)
++                    Padding(
++                      padding: const EdgeInsets.only(left: 12, top: 6),
++                      child: Wrap(
++                        spacing: 12,
++                        runSpacing: 6,
++                        children: [
++                          for (final member in g.others)
++                            Row(
++                              mainAxisSize: MainAxisSize.min,
++                              children: [
++                                skin.kit.picture(
++                                  context,
++                                  Person(
++                                    member.face ?? friendFace(member.id),
++                                    member.name,
++                                  ),
++                                  24,
++                                ),
++                                const SizedBox(width: 5),
++                                Flexible(
++                                  child: Text(member.name, style: skin.rowNote),
++                                ),
++                              ],
++                            ),
++                        ],
++                      ),
++                    ),
++                ],
++              ),
++            ),
++      ],
++    );
++  }
++}
++
+ class _AdvancedSettings extends StatelessWidget {
+   const _AdvancedSettings();
+
+--- a/app/test/group_chat_test.dart
++++ b/app/test/group_chat_test.dart
+@@ -1083,15 +1083,22 @@
+   );
+
+   test('six distinct endpoints and no shared group delivery keys', () async {
+-    final a = await person('One'),
++    final a = await person('Rocket Raja'),
+         b = await person('Two'),
+         c = await person('Three');
+     await befriend(a, b);
+-    await a.store.createGroup('Team', []);
++    await a.store.createGroup('Team', [], as: (name: 'VK', face: 'orb-mint~7'));
+     await enter(a, b);
+     await enter(a, c);
+     await all(people, 3);
+     await say(b, [a, c], 'private routes');
++    await say(a, [b, c], 'same name');
++    expect(b.chat(a)!.name, 'Rocket Raja');
++    for (final recipient in [b, c]) {
++      expect(recipient.g.group!.owner!.name, 'VK');
++      expect(recipient.g.group!.owner!.id, a.g.group!.me);
++    }
++    expect(a.edge(b).id, isNot(a.edge(c).id));
+     final roster = jsonEncode(a.g.group!.list());
+     final endpoints = <String>{}, keys = <String>{};
+     for (final p in people) {
+--- a/app/test/group_screens_test.dart
++++ b/app/test/group_screens_test.dart
+@@ -4,6 +4,7 @@
+
+ import 'package:crypto/crypto.dart' show sha256;
+ import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
+ import 'package:flutter_test/flutter_test.dart';
+ import 'package:nudge/chats/chat_screen.dart';
+ import 'package:nudge/chats/chats_screen.dart';
+@@ -50,7 +51,11 @@
+     String chat, {
+     Uint8List? key,
+     SeenAs? as,
+-  }) async => entered = made(_n++).card;
++  }) async {
++    if (as != null) aliases[chat] = as;
++    return entered = made(_n++).card;
++  }
++
+   late IdCard entered;
+   @override
+   Account? groupIdentity(String chat) => made(60);
+@@ -184,7 +189,8 @@
+       await t.pumpAndSettle();
+       final row = t.widget<CheckboxListTile>(find.byType(CheckboxListTile));
+       expect(row.value, isFalse);
+-      expect(row.onChanged, isNull);
++      expect(row.onChanged, isNotNull);
++      expect(find.textContaining('One-use link ·'), findsOneWidget);
+       await tap(t, 'Make group and show link');
+       expect(find.text('Copy link'), findsOneWidget);
+       expect(friend.messages.where((m) => m.kind == MsgKind.invited), isEmpty);
+@@ -205,14 +211,82 @@
+       expect(await pending, isFalse);
+       expect(line.dropped, isNotNull);
+       expect(await store.inviteToGroup(group, friend), isFalse);
++      final choice = store.groupInviteChoice(friend, group: group)!;
++      final approved = store.privateGroupLink(group, expected: choice);
++      line.aliases[friend.id] = (name: 'Changed', face: 'orb-mint~7');
++      await t.pump(const Duration(seconds: 3));
++      expect(await approved, isNull);
++      line.aliases[friend.id] = choice.sender;
+       expect(friend.messages.where((m) => m.kind == MsgKind.invited), isEmpty);
+       await show(t, GroupPage(group));
+       await tap(t, 'Add people');
+-      expect(find.text('Use a separate link'), findsOneWidget);
++      expect(find.text('One-use link · They know you as Asha'), findsOneWidget);
+       expect(find.text('Show group link'), findsOneWidget);
+       await close(t);
+     },
+   );
++
++  for (final fresh in [true, false]) {
++    testWidgets(
++      'make separate links for two aliases in ${fresh ? "New group" : "Add people"}',
++      (t) async {
++        await start(t);
++        final a = store.addFriend(inviteOf(made(21).id))!
++          ..name = 'Quiet Pancake';
++        final b = store.addFriend(inviteOf(made(22).id))!
++          ..name = 'Doodly Lemon';
++        line.aliases[a.id] = (name: 'Disco Otter', face: 'heart-love~4');
++        line.aliases[b.id] = (name: 'Snowy Sky', face: 'orb-mint~7');
++        if (fresh) {
++          await show(
++            t,
++            Scaffold(body: ChatsScreen(dropped: ValueNotifier(false))),
++          );
++          await t.tap(find.byTooltip('New group'));
++          await t.pumpAndSettle();
++          await t.enterText(find.byType(TextField).last, 'Trip');
++          await t.pump();
++        } else {
++          final group = (await store.createGroup('Trip', []))!;
++          await show(t, GroupPage(group));
++          await tap(t, 'Add people');
++        }
++        final copied = <String>[];
++        final messenger = t.binding.defaultBinaryMessenger;
++        messenger.setMockMethodCallHandler(SystemChannels.platform, (
++          call,
++        ) async {
++          if (call.method == 'Clipboard.setData')
++            copied.add(call.arguments['text'] as String);
++          return null;
++        });
++        addTearDown(
++          () =>
++              messenger.setMockMethodCallHandler(SystemChannels.platform, null),
++        );
++        await tap(t, 'One-use link · They know you as Disco Otter');
++        await tap(t, 'One-use link · They know you as Snowy Sky');
++        await tap(t, fresh ? 'Make group' : 'Get one-use links');
++        await t.pumpAndSettle();
++        expect(find.text('One-use links'), findsOneWidget);
++        expect(find.text('They know you as Disco Otter'), findsOneWidget);
++        expect(find.text('They know you as Snowy Sky'), findsOneWidget);
++        expect(copied, isEmpty);
++        await tap(t, 'Copy link');
++        await tap(t, 'Copy link');
++        expect(copied, hasLength(2));
++        expect(
++          copied.map((link) => Invite.parse(link)!.id).toSet(),
++          hasLength(2),
++        );
++        expect(a.messages.where((m) => m.kind == MsgKind.invited), isEmpty);
++        expect(b.messages.where((m) => m.kind == MsgKind.invited), isEmpty);
++        await tap(t, 'Done');
++        expect(t.takeException(), isNull);
++        await close(t);
++      },
++    );
++  }
+
+   testWidgets('group link shows progress until the link can be shared', (
+     t,
+--- a/app/test/names_test.dart
++++ b/app/test/names_test.dart
+@@ -166,6 +166,71 @@
+         expect(other.edits.length, 1);
+       },
+     );
++
++    test('one friend, two mailboxes and independent one-use links', () async {
++      final a = await person('Vivian'), b = await person('Ravi');
++      const pancake = (name: 'Quiet Pancake', face: 'orb-mint~7');
++      const lemon = (name: 'Doodly Lemon', face: 'heart-love~4');
++      const owner = (name: 'Blue Star', face: 'orb-blue~5');
++      final first = b.store.addFriend(
++        (await a.store.newInvite(as: otter))!,
++        as: pancake,
++      )!;
++      final second = b.store.addFriend(
++        (await a.store.newInvite(as: yeti))!,
++        as: lemon,
++      )!;
++      await until(
++        () => a.store.friends.where((c) => c.request).length == 2,
++        'both requests',
++      );
++      final one = a.store.friends.singleWhere(
++        (c) => a.store.seenAs(c) == otter,
++      );
++      final two = a.store.friends.singleWhere((c) => a.store.seenAs(c) == yeti);
++      a.store
++        ..accept(one)
++        ..accept(two);
++      await until(
++        () => first.name == otter.name && second.name == yeti.name,
++        'accepted both',
++      );
++      final group = (await a.store.createGroup('Trip', [], as: owner))!;
++      final choice = a.store.groupInviteChoice(one, group: group)!;
++      expect(choice.sender, otter);
++      expect(choice.member, owner);
++      expect(
++        await a.store.inviteToGroup(group, two, expected: choice),
++        isFalse,
++      );
++      expect(await a.store.inviteToGroup(group, one), isFalse);
++      expect(
++        await a.store.inviteToGroup(group, one, expected: choice),
++        isFalse,
++      );
++      final other = a.store.groupInviteChoice(two, group: group)!;
++      final link = Invite.parse(
++        (await a.store.privateGroupLink(group, expected: choice))!,
++      )!;
++      final spare = Invite.parse(
++        (await a.store.privateGroupLink(group, expected: other))!,
++      )!;
++      expect(spare.id, isNot(link.id));
++      expect(first.messages.where((m) => m.kind == MsgKind.invited), isEmpty);
++      expect(one.messages.where((m) => m.kind == MsgKind.invited), isEmpty);
++      final joined = (await b.store.joinGroup(link, null, pancake))!;
++      await until(() => joined.group!.isIn, 'private link accepted');
++      expect(joined.group!.owner!.name, owner.name);
++      expect(first.name, otter.name);
++      expect(second.name, yeti.name);
++      expect(second.messages.where((m) => m.kind == MsgKind.invited), isEmpty);
++      expect(two.messages.where((m) => m.kind == MsgKind.invited), isEmpty);
++      for (final data in [...said[a]![one.id]!, ...said[a]![two.id]!]) {
++        expect(data, isNot(contains(spare.code)));
++        expect(data, isNot(contains('Trip')));
++        expect(data, isNot(contains(link.code)));
++      }
++    });
+
+     test('two friends who compare notes know two people', () async {
+       final a = await person('Vivian');

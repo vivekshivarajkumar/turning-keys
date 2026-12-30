@@ -1,0 +1,156 @@
+Process 0 (that is, the initial process):
+{1}!
+{2}new e: sk;
+{3}new m: sk;
+{4}new se: sk;
+{5}new sm: sk;
+{6}new member: bitstring;
+{7}new prev: bitstring;
+{8}new rev: bitstring;
+{9}new snapshot: bitstring;
+{10}new expired: bitstring;
+{11}new requestKey: bitstring;
+{12}new repairKey: bitstring;
+{13}new chatKey: bitstring;
+{14}let a: vk = pk(e) in
+{15}let b: vk = pk(m) in
+{16}let c: vk = pk(se) in
+{17}let d: vk = pk(sm) in
+{18}let decision: bitstring = roster(a,b,prev,rev,c,d,member,snapshot) in
+{19}event chose(decision);
+{20}let record: bitstring = (sig(decision,e),sig(decision,m)) in
+{21}out(net, (expired,record,member,a,b,c,d,prev));
+(
+    {22}in(net, req: bitstring);
+    {23}if (unbox(req,requestKey,ask(member,prev)) = prev) then
+    {24}event replayed(member,decision);
+    {25}out(net, box(record,repairKey,reply(member,prev)));
+    {26}event sent(member,decision);
+    {27}out(net, box((stamp(rev,snapshot),resumedPayload),chatKey,chat(member,rev)))
+) | (
+    {28}event asked(member);
+    {29}out(net, box(prev,requestKey,ask(member,prev)));
+    {30}in(net, rep: bitstring);
+    {31}let (s: bitstring,u: bitstring) = unbox(rep,repairKey,reply(member,prev)) in
+    {32}let t: bitstring = check(s,a) in
+    {33}if (check(u,b) = t) then
+    {34}let roster(=a,=b,=prev,r: bitstring,=c,=d,=member,z: bitstring) = t in
+    {35}event committed(member,t);
+    {36}in(net, p: bitstring);
+    {37}let (=stamp(r,z),v: bitstring) = unbox(p,chatKey,chat(member,r)) in
+    {38}event delivered(member,t)
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}!
+{2}new e: sk;
+{3}new m: sk;
+{4}new se: sk;
+{5}new sm: sk;
+{6}new member: bitstring;
+{7}new prev: bitstring;
+{8}new rev: bitstring;
+{9}new snapshot: bitstring;
+{10}new expired: bitstring;
+{11}new requestKey: bitstring;
+{12}new repairKey: bitstring;
+{13}new chatKey: bitstring;
+{17}let d: vk = pk(sm) in
+{16}let c: vk = pk(se) in
+{15}let b: vk = pk(m) in
+{14}let a: vk = pk(e) in
+{18}let decision: bitstring = roster(a,b,prev,rev,c,d,member,snapshot) in
+{19}event chose(decision);
+{20}let record: bitstring = (sig(decision,e),sig(decision,m)) in
+{21}out(net, (expired,record,member,a,b,c,d,prev));
+(
+    {22}in(net, req: bitstring);
+    {23}if (unbox(req,requestKey,ask(member,prev)) = prev) then
+    {24}event replayed(member,decision);
+    {25}out(net, box(record,repairKey,reply(member,prev)));
+    {26}event sent(member,decision);
+    {27}out(net, box((stamp(rev,snapshot),resumedPayload),chatKey,chat(member,rev)))
+) | (
+    {28}event asked(member);
+    {29}out(net, box(prev,requestKey,ask(member,prev)));
+    {30}in(net, rep: bitstring);
+    {31}let (s: bitstring,u: bitstring) = unbox(rep,repairKey,reply(member,prev)) in
+    {32}let t: bitstring = check(s,a) in
+    {33}if (check(u,b) = t) then
+    {34}let roster(=a,=b,=prev,r: bitstring,=c,=d,=member,z: bitstring) = t in
+    {35}event committed(member,t);
+    {36}in(net, p: bitstring);
+    {37}let (=stamp(r,z),v: bitstring) = unbox(p,chatKey,chat(member,r)) in
+    {38}event delivered(member,t)
+)
+
+-- Query event(committed(x,t_1)) ==> event(chose(t_1)) && event(replayed(x,t_1)) && event(asked(x)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(committed(x,t_1)) ==> event(chose(t_1)) && event(replayed(x,t_1)) && event(asked(x))
+goal reachable: b-event(replayed(member_1,roster(pk(e_1),pk(m_1),prev_1,rev_1,pk(se_1),pk(sm_1),member_1,snapshot_1))) && b-event(asked(member_1)) && b-event(chose(roster(pk(e_1),pk(m_1),prev_1,rev_1,pk(se_1),pk(sm_1),member_1,snapshot_1))) -> event(committed(member_1,roster(pk(e_1),pk(m_1),prev_1,rev_1,pk(se_1),pk(sm_1),member_1,snapshot_1)))
+Abbreviations:
+member_1 = member[!1 = @sid]
+e_1 = e[!1 = @sid]
+m_1 = m[!1 = @sid]
+prev_1 = prev[!1 = @sid]
+rev_1 = rev[!1 = @sid]
+se_1 = se[!1 = @sid]
+sm_1 = sm[!1 = @sid]
+snapshot_1 = snapshot[!1 = @sid]
+RESULT event(committed(x,t_1)) ==> event(chose(t_1)) && event(replayed(x,t_1)) && event(asked(x)) is true.
+-- Query inj-event(delivered(x,t_1)) ==> inj-event(sent(x,t_1)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query inj-event(delivered(x,t_1)) ==> inj-event(sent(x,t_1))
+goal reachable: b-inj-event(sent(member_1,roster(pk(e_1),pk(m_1),prev_1,rev_1,pk(se_1),pk(sm_1),member_1,snapshot_1)),@occ26_1) -> inj-event(delivered(member_1,roster(pk(e_1),pk(m_1),prev_1,rev_1,pk(se_1),pk(sm_1),member_1,snapshot_1)),@occ38_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+member_1 = member[!1 = @sid]
+e_1 = e[!1 = @sid]
+m_1 = m[!1 = @sid]
+prev_1 = prev[!1 = @sid]
+rev_1 = rev[!1 = @sid]
+se_1 = se[!1 = @sid]
+sm_1 = sm[!1 = @sid]
+snapshot_1 = snapshot[!1 = @sid]
+chatKey_1 = chatKey[!1 = @sid]
+repairKey_1 = repairKey[!1 = @sid]
+@occ38_1 = @occ38[p = box((stamp(rev_1,snapshot_1),resumedPayload[]),chatKey_1,chat(member_1,rev_1)),rep = box((sig(roster(pk(e_1),pk(m_1),prev_1,rev_1,pk(se_1),pk(sm_1),member_1,snapshot_1),e_1),sig(roster(pk(e_1),pk(m_1),prev_1,rev_1,pk(se_1),pk(sm_1),member_1,snapshot_1),m_1)),repairKey_1,reply(member_1,prev_1)),!1 = @sid]
+requestKey_1 = requestKey[!1 = @sid]
+@occ26_1 = @occ26[req = box(prev_1,requestKey_1,ask(member_1,prev_1)),!1 = @sid]
+RESULT inj-event(delivered(x,t_1)) ==> inj-event(sent(x,t_1)) is true.
+-- Query event(delivered(x,t_1)) ==> event(committed(x,t_1)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(delivered(x,t_1)) ==> event(committed(x,t_1))
+goal reachable: b-event(committed(member_1,roster(pk(e_1),pk(m_1),prev_1,rev_1,pk(se_1),pk(sm_1),member_1,snapshot_1))) -> event(delivered(member_1,roster(pk(e_1),pk(m_1),prev_1,rev_1,pk(se_1),pk(sm_1),member_1,snapshot_1)))
+Abbreviations:
+member_1 = member[!1 = @sid]
+e_1 = e[!1 = @sid]
+m_1 = m[!1 = @sid]
+prev_1 = prev[!1 = @sid]
+rev_1 = rev[!1 = @sid]
+se_1 = se[!1 = @sid]
+sm_1 = sm[!1 = @sid]
+snapshot_1 = snapshot[!1 = @sid]
+RESULT event(delivered(x,t_1)) ==> event(committed(x,t_1)) is true.
+-- Query not attacker(resumedPayload[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(resumedPayload[])
+RESULT not attacker(resumedPayload[]) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query event(committed(x,t_1)) ==> event(chose(t_1)) && event(replayed(x,t_1)) && event(asked(x)) is true.
+
+Query inj-event(delivered(x,t_1)) ==> inj-event(sent(x,t_1)) is true.
+
+Query event(delivered(x,t_1)) ==> event(committed(x,t_1)) is true.
+
+Query not attacker(resumedPayload[]) is true.
+
+--------------------------------------------------------------
+

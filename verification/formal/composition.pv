@@ -1,0 +1,129 @@
+(* Direct and already-introduced pair setup. One invocation per private
+   invitation. Typed ideal constructors represent the key schedule, the
+   authenticated headers and the bodies. Point encoding, padding and
+   message counters are outside this model. *)
+free wire:channel.
+free payload:bitstring [private].
+free empty:bitstring.
+type sk.
+type pk.
+fun pub(sk):pk.
+fun card(pk,pk):bitstring [data].
+fun id(bitstring):bitstring.
+fun fp(pk):bitstring.
+fun dh(sk,pk):bitstring.
+equation forall a:sk,b:sk; dh(a,pub(b))=dh(b,pub(a)).
+fun cap(pk,bitstring):bitstring.
+fun shared(pk,bitstring):bitstring.
+reduc forall x:sk,r:bitstring; decap(cap(pub(x),r),x)=shared(pub(x),r).
+fun enc(bitstring,bitstring,bitstring):bitstring.
+reduc forall m:bitstring,k:bitstring,d:bitstring; dec(enc(m,k,d),k,d)=m.
+fun offerKey(bitstring,bitstring):bitstring.
+fun nameKey(bitstring,bitstring,bitstring):bitstring.
+fun start(bitstring,bitstring,bitstring,bitstring,bitstring,pk,bitstring):bitstring.
+fun checked(bitstring,bitstring,bitstring,pk,bitstring,pk,bitstring):bitstring.
+fun turn(bitstring,bitstring,pk,bitstring):bitstring.
+fun hdr(bitstring):bitstring.
+fun msg(bitstring):bitstring.
+fun later(bitstring):bitstring.
+fun replyHead(bitstring):bitstring.
+fun nextHead(bitstring):bitstring.
+fun direction(bitstring,bitstring,bitstring):bitstring.
+event opened(bitstring,bitstring,bitstring).
+event invited(bitstring,bitstring,bitstring).
+event answered(bitstring,bitstring,bitstring).
+event starterOK(bitstring,bitstring,bitstring).
+event confirmed(bitstring,bitstring,bitstring).
+event peerOK(bitstring,bitstring,bitstring).
+event wrote(bitstring,bitstring,bitstring).
+event received(bitstring,bitstring,bitstring).
+(* One pre-admitted pair opening a fresh session to repair an older
+   authority view. The current pair belongs to a surviving carrier and the
+   recovering participant. The authority proof is independent of delivery. *)
+fun sign(bitstring,sk):bitstring.
+reduc forall b:bitstring,k:sk; verify(sign(b,k),pub(k))=b.
+fun grant(pk,pk,bitstring,bitstring,bitstring,bitstring):bitstring [data].
+fun stateDigest(bitstring):bitstring.
+event authorized(bitstring).
+event installed(bitstring,bitstring).
+event resumed(bitstring,bitstring).
+event dispatched(bitstring,bitstring).
+query attacker(payload).
+query x:bitstring,y:bitstring; event(installed(x,y)) ==> event(authorized(y)).
+query x:bitstring,y:bitstring; event(resumed(x,y)) ==> event(installed(x,y)) && event(authorized(y)).
+query x:bitstring,y:bitstring; inj-event(resumed(x,y)) ==> inj-event(dispatched(x,y)).
+query a:bitstring,b:bitstring,c:bitstring; event(received(a,b,c)) ==> event(peerOK(a,b,c)) && event(starterOK(a,b,c)) && event(wrote(a,b,c)).
+
+process
+ ! (
+ new sa:sk; new sb:sk; new ia:sk; new ib:sk; new wait:sk;
+ new invitation:bitstring;
+ let ac=card(pub(sa),pub(ia)) in let bc=card(pub(sb),pub(ib)) in
+ let aid=id(ac) in let bid=id(bc) in let pinned=fp(pub(wait)) in
+ new issuer:sk;new ml:sk;new prev:bitstring;new successor:bitstring;
+ new fullView:bitstring;new membership:bitstring;new retiredRoot:bitstring;
+ let e=pub(issuer) in let m=pub(ml) in
+ let record=grant(e,m,prev,successor,membership,stateDigest(fullView)) in
+ event authorized(record);
+ let evidence=(fullView,sign(record,issuer),sign(record,ml)) in
+ out(wire,(ac,bc,pinned,e,m,membership,prev,retiredRoot,evidence));
+ (
+ (in(wire,(p:pk,locked:bitstring));
+  if fp(p)=pinned then
+  let receiver=dec(locked,offerKey(invitation,bid),bid) in
+  if id(receiver)=bid then
+  let card(peer:pk,peerK:pk)=receiver in
+  new r:bitstring; new ta:sk;
+  let c=cap(p,r) in let z=shared(p,r) in
+  let n=enc(ac,nameKey(z,invitation,c),bid) in
+  let k=start(z,dh(sa,peer),invitation,aid,bid,p,c) in
+  let h=enc((pub(ta),pub(ia)),hdr(k),(c,n)) in
+  event invited(aid,bid,c);
+  out(wire,(c,n,h,enc(empty,msg(k),direction(aid,bid,h))));
+  in(wire,(h1:bitstring,w1:bitstring));
+  let (u:pk,v:bitstring,f:bitstring)=dec(h1,replyHead(k),(bid,aid)) in
+  let k1=checked(k,decap(v,ta),decap(f,ia),pub(ta),v,pub(ia),f) in
+  if dec(w1,msg(k1),direction(bid,aid,h1))=empty then
+  event starterOK(aid,bid,c);
+  new r2:bitstring; new ta2:sk;
+  let v2=cap(u,r2) in let k2=turn(k1,shared(u,r2),u,v2) in
+  let h2=enc((pub(ta2),v2),nextHead(k),(aid,bid)) in
+  event confirmed(aid,bid,c);
+  out(wire,(h2,enc(empty,msg(k2),direction(aid,bid,h2))));
+  event wrote(aid,bid,c);
+  out(wire,enc(evidence,msg(later(k2)),direction(aid,bid,h2)));
+  event dispatched(c,record);
+  out(wire,enc((stateDigest(fullView),payload),msg(later(later(k2))),direction(aid,bid,h2))))
+ |
+ (out(wire,(pub(wait),enc(bc,offerKey(invitation,bid),bid)));
+  in(wire,(c0:bitstring,n0:bitstring,h0:bitstring,w0:bitstring));
+  let z0=decap(c0,wait) in
+  let sender=dec(n0,nameKey(z0,invitation,c0),bid) in
+  let card(sp:pk,si:pk)=sender in let starterIdentity=id(sender) in
+  let k0=start(z0,dh(sb,sp),invitation,starterIdentity,bid,pub(wait),c0) in
+  let (t:pk,=si)=dec(h0,hdr(k0),(c0,n0)) in
+  if dec(w0,msg(k0),direction(starterIdentity,bid,h0))=empty then
+  event opened(starterIdentity,bid,c0);
+  new tr:sk; new rr:bitstring; new rf:bitstring;
+  let v0=cap(t,rr) in let f0=cap(si,rf) in
+  let kr=checked(k0,shared(t,rr),shared(si,rf),t,v0,si,f0) in
+  let hr=enc((pub(tr),v0,f0),replyHead(k0),(bid,starterIdentity)) in
+  event answered(starterIdentity,bid,c0);
+  out(wire,(hr,enc(empty,msg(kr),direction(bid,starterIdentity,hr))));
+  in(wire,(hh:bitstring,body:bitstring));
+  let (tt:pk,vv:bitstring)=dec(hh,nextHead(k0),(starterIdentity,bid)) in
+  let kt=turn(kr,decap(vv,tr),pub(tr),vv) in
+  if dec(body,msg(kt),direction(starterIdentity,bid,hh))=empty then
+  event peerOK(starterIdentity,bid,c0);
+  in(wire,data:bitstring);
+  let plain=dec(data,msg(later(kt)),direction(starterIdentity,bid,hh)) in
+  let (view:bitstring,es:bitstring,ms:bitstring)=plain in
+  let decision=verify(es,e) in
+  if verify(ms,m)=decision then
+  let grant(=e,=m,=prev,target:bitstring,=membership,=stateDigest(view))=decision in
+  event installed(c0,decision);
+  in(wire,application:bitstring);
+  let (=stateDigest(view),v:bitstring)=dec(application,msg(later(later(kt))),direction(starterIdentity,bid,hh)) in
+  event resumed(c0,decision);
+  event received(starterIdentity,bid,c0))
+ ))

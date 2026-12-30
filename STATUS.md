@@ -1,6 +1,6 @@
 # What Nudge implements
 
-[Turning Keys 1.6](docs/turning-keys-1.6.md) is under review. Nudge 5.0.10 (Android build 51) uses the [1.5 wire profile](https://github.com/vivekshivarajkumar/nudge/blob/main/docs/turning-keys-1.5.md), wire value `15` and storage generation 5. A version number alone cannot establish recovery behavior.
+[Turning Keys 1.6](verification/turning-keys-1.6.md) is under review. Nudge 5.0.10 (Android build 51) uses the [1.5 wire profile](https://github.com/vivekshivarajkumar/nudge/blob/main/docs/turning-keys-1.5.md), wire value `15` and storage generation 5. The [Nudge companion document](docs/turning-keys-1.6.md) adds later application details for direct invitations, identity updates and limited media. These additions fall outside the scope of the paper’s tests.
 
 ## Recovery checklist
 
@@ -14,7 +14,9 @@
 
 ## How to read the evidence
 
-The [paper, section 11](Turning-Keys-1.6.pdf) reports 43 ProVerif queries, 34 CryptoVerif results across 27 models and 76 Z3 obligations. The handoff experiment used a harness buffer to exercise 873 orderings. Those counts apply to the stated models and fixtures. They give no guarantee about every application path, mobile persistence or traffic privacy. The full research evidence package is outside this repository.
+The [paper, section 11](Turning-Keys-1.6.pdf) reports 43 ProVerif queries, 34 CryptoVerif results across 27 models and 76 Z3 obligations. The handoff experiment used a harness buffer to exercise 873 orderings. Those counts apply to the stated models and fixtures. They give no guarantee about every application path, mobile persistence or traffic privacy. [Run the checks](verification/README.md) or inspect the [model-by-model results](verification/RESULTS.md), [original transcripts](verification/results/) and [source manifests](verification/results/snapshot.json). The public package omits raw app and server logs and compiled dependencies.
+
+Both source snapshots were reconstructed from a pinned Nudge commit plus patches and matched all 211 recorded files each. The rerun reproduced all 77 prover queries, 15 reachability checks, the 76 Z3 checks on both snapshots, the bounded state simulations, the 30-day recovery fixture, all 873 ownership schedules and four SQLite restart cases. The original Flutter run recorded two failures. See the [test report](verification/RESULTS.md#app-and-server-execution) for the follow-up and limits.
 
 The [Nudge tests](https://github.com/vivekshivarajkumar/nudge#tests) cover a narrower set that readers can run today. From a prepared Nudge checkout, run the following checks.
 

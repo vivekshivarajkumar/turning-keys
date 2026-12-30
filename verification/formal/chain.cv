@@ -1,0 +1,16 @@
+(* Local forward-secrecy step: two distinct HMAC tags under the same
+   uniformly random starting chain key. The next chain value is public.
+   The old key and old message-key output are assumed erased. *)
+type chain [large,fixed].
+type label [fixed].
+const dataTag,advanceTag:label.
+equation dataTag <> advanceTag.
+proba prfAdv.
+expand PRF(chain,label,chain,mac,prfAdv).
+channel init,afterStep.
+query secret priorMessageKey.
+process
+ in(init,());
+ new state:chain;
+ let priorMessageKey:chain=mac(state,dataTag) in
+ out(afterStep,mac(state,advanceTag))

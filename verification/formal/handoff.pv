@@ -1,0 +1,54 @@
+(* Two linked handoffs received after an outage. The owner's group card
+   is pinned. Roster digests are ideal, unambiguous application encodings.
+   A fresh member slot scopes this instance. Numeric ordering, the cap and
+   participant inclusion are exercised in the executable recovery fixture. *)
+free net:channel.
+type sk.
+type vk.
+fun public(sk):vk.
+fun signature(bitstring,sk):bitstring.
+reduc forall input:bitstring,k:sk; verify(signature(input,k),public(k))=input.
+fun digest(bitstring):bitstring.
+fun transfer(vk,vk,bitstring,bitstring,vk,vk,bitstring):bitstring [data].
+fun exitRecord(vk,vk):bitstring [data].
+event approved(bitstring).
+event applied(bitstring).
+event finished(bitstring,bitstring).
+event released(bitstring).
+event retired(bitstring).
+
+query x:bitstring; event(applied(x)) ==> event(approved(x)).
+query x:bitstring,y:bitstring; event(finished(x,y)) ==> event(approved(x)) && event(approved(y)).
+query x:bitstring; event(retired(x)) ==> event(released(x)).
+
+process
+ ! (
+ new e0:sk; new m0:sk; new e1:sk; new m1:sk; new e2:sk; new m2:sk;
+ new term0:bitstring; new term1:bitstring; new term2:bitstring;
+ new view1:bitstring; new view2:bitstring;
+ let a=public(e0) in let b=public(m0) in
+ let d=public(e1) in let f=public(m1) in
+ let j=public(e2) in let h=public(m2) in
+ let r1=transfer(a,b,term0,term1,d,f,digest(view1)) in
+ let r2=transfer(d,f,term1,term2,j,h,digest(view2)) in
+ let leave=exitRecord(a,b) in
+ out(net,(a,b,d,f,j,h,term0));
+ (
+ (event approved(r1); out(net,(view1,signature(r1,e0),signature(r1,m0)));
+  event approved(r2); out(net,(view2,signature(r2,e1),signature(r2,m1)));
+  event released(leave); out(net,(signature(leave,e0),signature(leave,m0))))
+ |
+ (in(net,(v:bitstring,s1:bitstring,s2:bitstring));
+  let x=verify(s1,a) in
+  if verify(s2,b)=x then
+  let transfer(=a,=b,=term0,t:bitstring,c:vk,k:vk,=digest(v))=x in
+  event applied(x);
+  in(net,(w:bitstring,u1:bitstring,u2:bitstring));
+  let y=verify(u1,c) in
+  if verify(u2,k)=y then
+  let transfer(=c,=k,=t,endTerm:bitstring,ne:vk,nm:vk,=digest(w))=y in
+  event applied(y); event finished(x,y);
+  in(net,(p:bitstring,q:bitstring));
+  if verify(p,a)=leave then if verify(q,b)=leave then
+  event retired(leave))
+ ))

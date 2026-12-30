@@ -1,0 +1,20 @@
+(* A fresh, authenticated peer public key and a single honest encapsulation
+   for the input to a turn. No decapsulation oracle or secret disclosure. *)
+param N.
+type seed [large,fixed].
+type pub [bounded].
+type priv [bounded].
+type contribution [large,fixed].
+type capsule [bounded].
+type pairout [bounded].
+proba adv. proba pkey. proba pct.
+expand IND_CPA_KEM(seed,pub,priv,contribution,capsule,pairout,pk,sk,encap,both,decap,ok,adv,pkey,pct).
+channel start,wire.
+query secret freshInput.
+process
+ ! i<=N
+ in(start,());
+ new s:seed;
+ let p=pk(s) in
+ let both(freshInput:contribution,ct:capsule)=encap(p) in
+ out(wire,(p,ct))

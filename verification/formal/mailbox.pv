@@ -1,0 +1,49 @@
+(* Mailbox login and durable ACK under an honest relay's checks.
+   Authenticated transport is a fresh bidirectional channel per connection.
+   Service and ID are pinned. One challenge and one queued row per instance. *)
+free net:channel.
+type key.
+type vk.
+fun pub(key):vk.
+fun sign(bitstring,key):bitstring.
+reduc forall b:bitstring,k:key; check(sign(b,k),pub(k))=b.
+fun identity(vk,vk,bitstring):bitstring.
+fun auth(bitstring,bitstring,bitstring):bitstring [data].
+fun record(bitstring,bitstring,bitstring):bitstring [data].
+fun receipt(bitstring,bitstring):bitstring [data].
+fun tls(bitstring,bitstring):bitstring.
+reduc forall b:bitstring,k:bitstring; unwrap(tls(b,k),k)=b.
+event answered(bitstring,bitstring,bitstring).
+event bound(bitstring,bitstring,bitstring).
+event queued(bitstring,bitstring,bitstring).
+event durable(bitstring,bitstring,bitstring).
+event erased(bitstring,bitstring,bitstring).
+query a:bitstring,b:bitstring,c:bitstring; inj-event(bound(a,b,c)) ==> inj-event(answered(a,b,c)).
+query a:bitstring,b:bitstring,c:bitstring; inj-event(durable(a,b,c)) ==> inj-event(queued(a,b,c)).
+query a:bitstring,b:bitstring,c:bitstring; inj-event(erased(a,b,c)) ==> inj-event(durable(a,b,c)).
+process
+ ! (
+ new ed:key; new ml:key; new hybrid:bitstring;new domain:bitstring;
+ new client:bitstring;new server:bitstring;
+ let id=identity(pub(ed),pub(ml),hybrid) in
+ out(net,(pub(ed),pub(ml),hybrid,domain,id));
+ (
+ (new nonce:bitstring;new seq:bitstring;new body:bitstring;
+  out(net,nonce);
+  in(net,(x:bitstring,y:bitstring));
+  if check(x,pub(ed))=auth(domain,id,nonce) then
+  if check(y,pub(ml))=auth(domain,id,nonce) then
+  event bound(domain,id,nonce);
+  event queued(id,seq,body);
+  out(net,tls(record(id,seq,body),server));
+  in(net,r:bitstring);
+  if unwrap(r,client)=receipt(id,seq) then event erased(id,seq,body))
+ |
+ (in(net,z:bitstring);let m=auth(domain,id,z) in
+  event answered(domain,id,z);
+  out(net,(sign(m,ed),sign(m,ml)));
+  in(net,t:bitstring);
+  let record(=id,n:bitstring,d:bitstring)=unwrap(t,server) in
+  event durable(id,n,d);
+  out(net,tls(receipt(id,n),client)))
+ ))

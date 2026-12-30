@@ -1,0 +1,43 @@
+(* Local conflict detection. A current authority may issue two incompatible
+   grants. Keep the first grant, then check later evidence against that same
+   pinned card and predecessor. The conflict state has no send transition.
+   State and signatures are ideal. One retained term and two deliveries. *)
+free net:channel.
+type sk.
+type pk.
+fun pub(sk):pk.
+fun signed(bitstring,sk):bitstring.
+reduc forall m:bitstring,k:sk; check(signed(m,k),pub(k))=m.
+fun grant(pk,pk,bitstring,bitstring,bitstring):bitstring [data].
+event issued(bitstring).
+event kept(bitstring).
+event frozen(bitstring,bitstring).
+event duplicate(bitstring).
+query x:bitstring,y:bitstring; event(frozen(x,y)) ==> event(issued(x)) && event(issued(y)) && event(kept(x)).
+query x:bitstring; event(frozen(x,x)) ==> false.
+query x:bitstring; event(duplicate(x)) ==> event(kept(x)) && event(issued(x)).
+process
+ ! (
+ new e:sk; new m:sk; new prev:bitstring;
+ new left:bitstring;new right:bitstring;
+ new view:bitstring;new other:bitstring;
+ let a=pub(e) in let b=pub(m) in
+ let d=grant(a,b,prev,left,view) in
+ let alt=grant(a,b,prev,right,other) in
+ out(net,(a,b,prev,d,alt));
+ (
+ (event issued(d);out(net,(signed(d,e),signed(d,m)));
+  in(net,permit:bool);
+  if permit=true then event issued(alt);out(net,(signed(alt,e),signed(alt,m))))
+ |
+ (in(net,(x:bitstring,y:bitstring));
+  let first=check(x,a) in
+  if first=check(y,b) then
+  let grant(=a,=b,=prev,r:bitstring,h:bitstring)=first in
+  event kept(first);
+  in(net,(s:bitstring,t:bitstring));
+  let second=check(s,a) in
+  if second=check(t,b) then
+  let grant(=a,=b,=prev,r2:bitstring,h2:bitstring)=second in
+  if first=second then event duplicate(first) else event frozen(first,second))
+ ))

@@ -1,0 +1,41 @@
+(* One live audience pair, one eligible revision and one local opt-in
+   exchange. The author, audience, time window and typed fields are given.
+   Two independently authenticated directions. *)
+free net:channel.
+free text,edit,retract,disclose:bitstring.
+free original,revision:bitstring [private].
+fun enc(bitstring,bitstring,bitstring):bitstring.
+reduc forall x:bitstring,k:bitstring,d:bitstring; dec(enc(x,k,d),k,d)=x.
+event posted(bitstring,bitstring,bitstring).
+event applied(bitstring,bitstring,bitstring).
+event opted(bitstring,bitstring).
+event displayed(bitstring,bitstring).
+event deleted(bitstring,bitstring).
+event requested(bitstring,bitstring).
+query attacker(original).
+query attacker(revision).
+query a:bitstring,i:bitstring,m:bitstring; inj-event(applied(a,i,m)) ==> inj-event(posted(a,i,m)).
+query a:bitstring,b:bitstring; event(displayed(a,b)) ==> event(opted(a,b)) && event(opted(b,a)).
+query a:bitstring,i:bitstring; inj-event(deleted(a,i)) ==> inj-event(requested(a,i)).
+process
+ ! (
+ new a:bitstring; new b:bitstring; new id:bitstring;
+ new kt:bitstring; new ke:bitstring; new kr:bitstring;new ks:bitstring;
+ out(net,(a,b));
+ (
+ (event posted(a,id,original);out(net,enc((a,id,original),kt,text));
+  event posted(a,id,revision);out(net,enc((a,id,revision),ke,edit));
+  event requested(a,id);out(net,enc((a,id),kr,retract));
+  in(net,allow:bool);
+  if allow=true then event opted(a,b);out(net,enc((a,b),ks,disclose)))
+ |
+ (in(net,t:bitstring);let (=a,i:bitstring,v:bitstring)=dec(t,kt,text) in
+  event applied(a,i,v);
+  in(net,u:bitstring);let (=a,=i,w:bitstring)=dec(u,ke,edit) in
+  event applied(a,i,w);
+  in(net,r:bitstring);if dec(r,kr,retract)=(a,i) then
+  event deleted(a,i);
+  in(net,local:bool);
+  if local=true then event opted(b,a);
+  in(net,s:bitstring);if dec(s,ks,disclose)=(a,b) then event displayed(a,b))
+ ))

@@ -1,0 +1,1801 @@
+Doing expand get, insert and prove unique annotations... No change.
+Doing simplify (non-expanded game)... No change.
+Doing expand... Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Run simplify 1 time(s). Fixpoint reached.
+No change.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proof of (one-session) secrecy of content failed:
+  at 104, bad usage(s) of content.
+Proof of (one-session) secrecy of second failed:
+  at 112, bad usage(s) of second.
+Proof of (one-session) secrecy of rootBlock failed:
+  rootBlock is not defined only by restrictions or assignments.
+Proof of forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m)) failed:
+  Found stored(ad2, w) at 151
+  but could not prove inj-event(sent(a, m))
+Trying equivalence prf(chainF)... Failed.
+Trying equivalence int_ctxt(seal)... Failed.
+Trying equivalence ind_cpa(seal)... Failed.
+Trying equivalence prf(extractByInput)... Failed.
+Trying equivalence ind_cpa(encap)... Transf. OK Proba. computed Transf. done Succeeded.
+Doing simplify (non-expanded game)... Applied collision r <-R seed; forall Y: pub; return((pk(r) = Y)) <=(pkey)=> return(false) if Y independent-of r with r -> seed0_1, Y -> pkgen2(seed0_1[ri]) Probability: pkey * N * N
+No change.
+Doing expand... Applied collision r <-R seed; forall Y: pub; return((pk(r) = Y)) <=(pkey)=> return(false) if Y independent-of r with r -> seed0_1, Y -> pkgen2(seed0_1[i2_1]) Probability: pkey * N * N
+Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Run simplify 2 time(s). Fixpoint reached.
+Done.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... Done.
+Doing merge branches... No change.
+Proof of (one-session) secrecy of content failed:
+  at 98, bad usage(s) of content.
+Proof of (one-session) secrecy of second failed:
+  at 106, bad usage(s) of second.
+Proof of (one-session) secrecy of rootBlock failed:
+  rootBlock is not defined only by restrictions or assignments.
+Proof of forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m)) failed:
+  Found stored(ad2, w) at 145
+  but could not prove inj-event(sent(a, m))
+Trying equivalence prf(chainF)... Failed.
+Trying equivalence int_ctxt(seal)... Failed.
+Trying equivalence ind_cpa(seal)... Failed.
+Trying equivalence prf(extractByInput)... Transf. OK Proba. computed Transf. done Succeeded.
+Doing simplify (non-expanded game)... Done.
+Doing expand... Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Run simplify 1 time(s). Fixpoint reached.
+No change.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proof of (one-session) secrecy of content failed:
+  at 92, bad usage(s) of content.
+Proof of (one-session) secrecy of second failed:
+  at 100, bad usage(s) of second.
+Proof of (one-session) secrecy of rootBlock failed:
+  rootBlock is not defined only by restrictions or assignments.
+Proof of forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m)) failed:
+  Found stored(ad2, w) at 139
+  but could not prove inj-event(sent(a, m))
+Trying equivalence prf(chainF)... Transf. OK Proba. computed Transf. done Succeeded.
+Doing simplify (non-expanded game)... Done.
+Doing expand... Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Run simplify 1 time(s). Fixpoint reached.
+No change.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proof of (one-session) secrecy of content failed:
+  at 66, bad usage(s) of content.
+Proof of (one-session) secrecy of second failed:
+  at 74, bad usage(s) of second.
+Proved one-session secrecy of rootBlock
+Proved secrecy of rootBlock
+Proof of forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m)) failed:
+  Found stored(ad2, w) at 113
+  but could not prove inj-event(sent(a, m))
+Trying equivalence prf(chainF)... Transf. OK Proba. computed Transf. done Succeeded.
+Doing simplify (non-expanded game)... Done.
+Doing expand... Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Run simplify 2 time(s). Fixpoint reached.
+Done.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proof of (one-session) secrecy of content failed:
+  at 53, bad usage(s) of content.
+Proof of (one-session) secrecy of second failed:
+  at 61, bad usage(s) of second.
+Proof of forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m)) failed:
+  Found stored(ad2, w) at 100
+  but could not prove inj-event(sent(a, m))
+Trying equivalence prf(chainF)... Transf. OK Proba. computed Transf. done Succeeded.
+Doing simplify (non-expanded game)... Done.
+Doing expand... Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Run simplify 1 time(s). Fixpoint reached.
+No change.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proof of (one-session) secrecy of content failed:
+  at 44, bad usage(s) of content.
+Proof of (one-session) secrecy of second failed:
+  at 52, bad usage(s) of second.
+Proof of forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m)) failed:
+  Found stored(ad2, w) at 91
+  but could not prove inj-event(sent(a, m))
+Trying equivalence prf(chainF)... Failed.
+Trying equivalence int_ctxt(seal)... Transf. OK Proba. computed Transf. done Succeeded.
+Doing simplify (non-expanded game)... Done.
+Doing expand... Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Run simplify 2 time(s). Fixpoint reached.
+Done.
+Doing move all binders... Done.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proof of (one-session) secrecy of content failed:
+  at 56, bad usage(s) of content.
+Proof of (one-session) secrecy of second failed:
+  at 63, bad usage(s) of r_8, which may depend on second.
+Proof of forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m)) failed:
+  Found stored(ad, v_3) at 80
+  but could not prove inj-event(sent(a, m))
+Proved query event(repeated_nonce_1) ==> false with public variables content, second
+Trying equivalence prf(chainF)... Failed.
+Trying equivalence int_ctxt(seal)... Transf. OK Proba. computed Transf. done Succeeded.
+Doing simplify (non-expanded game)... Done.
+Doing expand... Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Run simplify 2 time(s). Fixpoint reached.
+Done.
+Doing move all binders... Done.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proof of (one-session) secrecy of content failed:
+  at 67, bad usage(s) of r_9, which may depend on content.
+Proof of (one-session) secrecy of second failed:
+  at 69, bad usage(s) of r_8, which may depend on second.
+Proved query forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m))
+Proved query event(repeated_nonce_2) ==> false with public variables content, second
+Trying equivalence prf(chainF)... Failed.
+Trying equivalence int_ctxt(seal)... Failed.
+Trying equivalence ind_cpa(seal)... Transf. OK Proba. computed Transf. done Succeeded.
+Doing simplify (non-expanded game)... Done.
+Doing expand... Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Run simplify 2 time(s). Fixpoint reached.
+Done.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proof of (one-session) secrecy of content failed:
+  at 50, bad usage(s) of r_9, which may depend on content.
+Proved one-session secrecy of second
+Proved secrecy of second
+Proved query event(repeated_nonce_3) ==> false with public variables content, second
+Trying equivalence prf(chainF)... Failed.
+Trying equivalence int_ctxt(seal)... Failed.
+Trying equivalence ind_cpa(seal)... Transf. OK Proba. computed Transf. done Succeeded.
+Doing simplify (non-expanded game)... Done.
+Doing expand... Done.
+Doing remove assignments of findcond... Done.
+Doing simplify... Run simplify 2 time(s). Fixpoint reached.
+Done.
+Doing move all binders... No change.
+Doing SA rename new without array accesses and remove assignments of findcond... No change.
+Doing merge branches... No change.
+Proved one-session secrecy of content
+Proved secrecy of content
+Proved query event(repeated_nonce_4) ==> false with public variables content
+===================== Proof starts =======================
+Initial state
+Game 1 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0 <-R seed;
+     peer: pub <- pk(seed0);
+  {8}let both(w0: contribution, ct: capsule) = (pk_1: pub <- peer; kseed <-R encapseed; encap_r(pk_1, kseed)) in
+     ctx: info <- turnInfo(peer, ct);
+     prk: key <- extractByInput(w0, old);
+     rootBlock: key <- chainF(prk, block1(ctx));
+     c0: key <- chainF(prk, block2(rootBlock, ctx));
+     nextHeader: key <- chainF(prk, block3(c0, ctx));
+     content <-R payload;
+     second <-R payload;
+     k0: key <- chainF(c0, firstTag);
+     c1: key <- chainF(c0, nextTag);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, nextHeader);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying expand
+  - Expand if/find/let
+    - Simplify pattern both(w0: contribution, ct: capsule) (bijective tuple expanded) at 8
+yields
+
+Game 2 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0 <-R seed;
+     peer: pub <- pk(seed0);
+     pk_1: pub <- peer;
+     kseed <-R encapseed;
+     v_4: pairout <- encap_r(pk_1, kseed);
+     ct: capsule <- 2-proj-both(v_4);
+     w0: contribution <- 1-proj-both(v_4);
+     ctx: info <- turnInfo(peer, ct);
+     prk: key <- extractByInput(w0, old);
+     rootBlock: key <- chainF(prk, block1(ctx));
+     c0: key <- chainF(prk, block2(rootBlock, ctx));
+     nextHeader: key <- chainF(prk, block3(c0, ctx));
+     content <-R payload;
+     second <-R payload;
+     k0: key <- chainF(c0, firstTag);
+     c1: key <- chainF(c0, nextTag);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, nextHeader);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying remove assignments of findcond
+  - Remove assignments on pk_1 (definition removed, all usages removed)
+yields
+
+Game 3 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0 <-R seed;
+     peer: pub <- pk(seed0);
+     kseed <-R encapseed;
+     v_4: pairout <- encap_r(peer, kseed);
+     ct: capsule <- 2-proj-both(v_4);
+     w0: contribution <- 1-proj-both(v_4);
+     ctx: info <- turnInfo(peer, ct);
+     prk: key <- extractByInput(w0, old);
+     rootBlock: key <- chainF(prk, block1(ctx));
+     c0: key <- chainF(prk, block2(rootBlock, ctx));
+     nextHeader: key <- chainF(prk, block3(c0, ctx));
+     content <-R payload;
+     second <-R payload;
+     k0: key <- chainF(c0, firstTag);
+     c1: key <- chainF(c0, nextTag);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, nextHeader);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying equivalence ind_cpa(encap) [probability adv(time_1, N, N)]
+  - Equivalence ind_cpa(encap) with variables: kseed -> kseed_1, seed0 -> seed_1
+yields
+
+Game 4 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     k1_1 <-R contribution;
+     v_4: pairout <- (pk_R: pub <- peer; {14}find u = ri <= N suchthat defined(seed0_1[ri]) && (pk_R = pkgen2(seed0_1[ri])) then both(k1_1, 2-proj-both(encap_r2(pk_R, kseed_1))) else encap_r(pk_R, kseed_1));
+     ct: capsule <- 2-proj-both(v_4);
+     w0: contribution <- 1-proj-both(v_4);
+     ctx: info <- turnInfo(peer, ct);
+     prk: key <- extractByInput(w0, old);
+     rootBlock: key <- chainF(prk, block1(ctx));
+     c0: key <- chainF(prk, block2(rootBlock, ctx));
+     nextHeader: key <- chainF(prk, block3(c0, ctx));
+     content <-R payload;
+     second <-R payload;
+     k0: key <- chainF(c0, firstTag);
+     c1: key <- chainF(c0, nextTag);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, nextHeader);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying expand [probability N^2 * pkey]
+  - Expand if/find/let
+    - Remove else branch of find at 14
+    - A single branch always succeeds in find at 14
+yields
+
+Game 5 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     k1_1 <-R contribution;
+     pk_R: pub <- peer;
+     v_4: pairout <- both(k1_1, 2-proj-both(encap_r2(pk_R, kseed_1)));
+     ct: capsule <- 2-proj-both(v_4);
+     w0: contribution <- 1-proj-both(v_4);
+     ctx: info <- turnInfo(peer, ct);
+     prk: key <- extractByInput(w0, old);
+     rootBlock: key <- chainF(prk, block1(ctx));
+     c0: key <- chainF(prk, block2(rootBlock, ctx));
+     nextHeader: key <- chainF(prk, block3(c0, ctx));
+     content <-R payload;
+     second <-R payload;
+     k0: key <- chainF(c0, firstTag);
+     c1: key <- chainF(c0, nextTag);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, nextHeader);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying remove assignments of findcond
+  - Remove assignments on pk_R (definition removed, all usages removed)
+yields
+
+Game 6 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     k1_1 <-R contribution;
+     v_4: pairout <- both(k1_1, 2-proj-both(encap_r2(peer, kseed_1)));
+     ct: capsule <- {21}2-proj-both(v_4);
+     w0: contribution <- {25}1-proj-both(v_4);
+     ctx: info <- turnInfo(peer, ct);
+     prk: key <- extractByInput(w0, old);
+     rootBlock: key <- chainF(prk, block1(ctx));
+     c0: key <- chainF(prk, block2(rootBlock, ctx));
+     nextHeader: key <- chainF(prk, block3(c0, ctx));
+     content <-R payload;
+     second <-R payload;
+     k0: key <- chainF(c0, firstTag);
+     c1: key <- chainF(c0, nextTag);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, nextHeader);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying simplify
+  - Simplification pass
+    - Replaced 2-proj-both(v_4) with 2-proj-both(encap_r2(peer, kseed_1)) at 21
+    - Replaced 1-proj-both(v_4) with k1_1 at 25
+yields
+
+Game 7 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     k1_1 <-R contribution;
+     v_4: pairout <- both(k1_1, 2-proj-both(encap_r2(peer, kseed_1)));
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     w0: contribution <- k1_1;
+     ctx: info <- turnInfo(peer, ct);
+     prk: key <- extractByInput(w0, old);
+     rootBlock: key <- chainF(prk, block1(ctx));
+     c0: key <- chainF(prk, block2(rootBlock, ctx));
+     nextHeader: key <- chainF(prk, block3(c0, ctx));
+     content <-R payload;
+     second <-R payload;
+     k0: key <- chainF(c0, firstTag);
+     c1: key <- chainF(c0, nextTag);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, nextHeader);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying SA rename new without array accesses and remove assignments of findcond
+  - Remove assignments on v_4 (definition removed, all usages removed)
+  - Remove assignments on w0 (definition removed, all usages removed)
+yields
+
+Game 8 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     k1_1 <-R contribution;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     ctx: info <- turnInfo(peer, ct);
+     prk: key <- extractByInput(k1_1, old);
+     rootBlock: key <- chainF(prk, block1(ctx));
+     c0: key <- chainF(prk, block2(rootBlock, ctx));
+     nextHeader: key <- chainF(prk, block3(c0, ctx));
+     content <-R payload;
+     second <-R payload;
+     k0: key <- chainF(c0, firstTag);
+     c1: key <- chainF(c0, nextTag);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, nextHeader);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying equivalence prf(extractByInput) [probability N * extractAdv(time_2, 1)]
+  - Equivalence prf(extractByInput) with variables: k1_1 -> k_1
+yields
+
+Game 9 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     ctx: info <- turnInfo(peer, ct);
+     prk: key <- (x_O: salt <- old; {26}find [unique]  else r <-R key; r);
+     rootBlock: key <- chainF(prk, block1(ctx));
+     c0: key <- chainF(prk, block2(rootBlock, ctx));
+     nextHeader: key <- chainF(prk, block3(c0, ctx));
+     content <-R payload;
+     second <-R payload;
+     k0: key <- chainF(c0, firstTag);
+     c1: key <- chainF(c0, nextTag);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, nextHeader);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying simplify (non-expanded game)
+  - Simplification pass
+    - Find at 26 removed (else branch kept if any)
+yields
+
+Game 10 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     ctx: info <- turnInfo(peer, ct);
+     prk: key <- (x_O: salt <- old; r <-R key; r);
+     rootBlock: key <- chainF(prk, block1(ctx));
+     c0: key <- chainF(prk, block2(rootBlock, ctx));
+     nextHeader: key <- chainF(prk, block3(c0, ctx));
+     content <-R payload;
+     second <-R payload;
+     k0: key <- chainF(c0, firstTag);
+     c1: key <- chainF(c0, nextTag);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, nextHeader);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying expand
+  - Expand if/find/let
+yields
+
+Game 11 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     ctx: info <- turnInfo(peer, ct);
+     x_O: salt <- old;
+     r <-R key;
+     prk: key <- r;
+     rootBlock: key <- chainF(prk, block1(ctx));
+     c0: key <- chainF(prk, block2(rootBlock, ctx));
+     nextHeader: key <- chainF(prk, block3(c0, ctx));
+     content <-R payload;
+     second <-R payload;
+     k0: key <- chainF(c0, firstTag);
+     c1: key <- chainF(c0, nextTag);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, nextHeader);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying remove assignments of findcond
+  - Remove assignments on x_O (definition removed, all usages removed)
+  - Remove assignments on prk (definition removed, all usages removed)
+yields
+
+Game 12 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     ctx: info <- turnInfo(peer, ct);
+     r <-R key;
+     rootBlock: key <- chainF(r, block1(ctx));
+     c0: key <- chainF(r, block2(rootBlock, ctx));
+     nextHeader: key <- chainF(r, block3(c0, ctx));
+     content <-R payload;
+     second <-R payload;
+     k0: key <- chainF(c0, firstTag);
+     c1: key <- chainF(c0, nextTag);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, nextHeader);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying equivalence prf(chainF) [probability N * advPRF(time_3, 3)]
+  - Equivalence prf(chainF) with variables: r -> k_1
+yields
+
+Game 13 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     ctx: info <- turnInfo(peer, ct);
+     rootBlock: key <- (x_O_1: tag <- block1(ctx); {27}find [unique]  else r_1 <-R key; r_1);
+     c0: key <- (x_O_2: tag <- block2(rootBlock, ctx); {38}if defined(x_O_1, r_1) && {41}(x_O_2 = x_O_1) then r_1 else r_2 <-R key; r_2);
+     nextHeader: key <- (x_O_3: tag <- block3(c0, ctx); {58}find [unique]  suchthat defined(x_O_1, r_1) && {61}(x_O_3 = x_O_1) then r_1 orfind  suchthat defined(x_O_2, r_2) && {70}(x_O_3 = x_O_2) then r_2 else r_3 <-R key; r_3);
+     content <-R payload;
+     second <-R payload;
+     k0: key <- chainF(c0, firstTag);
+     c1: key <- chainF(c0, nextTag);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, nextHeader);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying simplify (non-expanded game)
+  - Simplification pass
+    - Find at 27 removed (else branch kept if any)
+    - Replaced (x_O_2 = x_O_1) with false at 41
+    - Remove branch 1 in find at 38
+    - Find at 38 removed (else branch kept if any)
+    - Replaced (x_O_3 = x_O_2) with false at 70
+    - Remove branch 2 in find at 58
+    - Replaced (x_O_3 = x_O_1) with false at 61
+    - Remove branch 1 in find at 58
+    - Find at 58 removed (else branch kept if any)
+yields
+
+Game 14 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     ctx: info <- turnInfo(peer, ct);
+     rootBlock: key <- (x_O_1: tag <- block1(ctx); r_1 <-R key; r_1);
+     c0: key <- (x_O_2: tag <- block2(rootBlock, ctx); r_2 <-R key; r_2);
+     nextHeader: key <- (x_O_3: tag <- block3(c0, ctx); r_3 <-R key; r_3);
+     content <-R payload;
+     second <-R payload;
+     k0: key <- chainF(c0, firstTag);
+     c1: key <- chainF(c0, nextTag);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, nextHeader);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying expand
+  - Expand if/find/let
+yields
+
+Game 15 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     ctx: info <- turnInfo(peer, ct);
+     x_O_1: tag <- block1(ctx);
+     r_1 <-R key;
+     rootBlock: key <- r_1;
+     x_O_2: tag <- block2(rootBlock, ctx);
+     r_2 <-R key;
+     c0: key <- r_2;
+     x_O_3: tag <- block3(c0, ctx);
+     r_3 <-R key;
+     nextHeader: key <- r_3;
+     content <-R payload;
+     second <-R payload;
+     k0: key <- chainF(c0, firstTag);
+     c1: key <- chainF(c0, nextTag);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, nextHeader);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying remove assignments of findcond
+  - Remove assignments on x_O_1 (definition removed, all usages removed)
+  - Remove assignments on rootBlock (definition kept, all usages removed)
+  - Remove assignments on x_O_2 (definition removed, all usages removed)
+  - Remove assignments on c0 (definition removed, all usages removed)
+  - Remove assignments on x_O_3 (definition removed, all usages removed)
+  - Remove assignments on nextHeader (definition removed, all usages removed)
+  - Remove assignments on ctx (definition removed, all usages removed)
+yields
+
+Game 16 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_1 <-R key;
+     rootBlock: key <- r_1;
+     r_2 <-R key;
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     k0: key <- chainF(r_2, firstTag);
+     c1: key <- chainF(r_2, nextTag);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Proved secrecy of rootBlock in game 16
+
+Applying equivalence prf(chainF) [probability N * advPRF(time_4, 2)]
+  - Equivalence prf(chainF) with variables: r_2 -> k_1
+yields
+
+Game 17 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_1 <-R key;
+     rootBlock: key <- r_1;
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     k0: key <- (x_O_4: tag <- firstTag; {26}find [unique]  else r_4 <-R key; r_4);
+     c1: key <- (x_O_5: tag <- nextTag; {33}if defined(x_O_4, r_4) && {36}(x_O_5 = x_O_4) then r_4 else r_5 <-R key; r_5);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying simplify (non-expanded game)
+  - Simplification pass
+    - Find at 26 removed (else branch kept if any)
+    - Replaced (x_O_5 = x_O_4) with false at 36
+    - Remove branch 1 in find at 33
+    - Find at 33 removed (else branch kept if any)
+yields
+
+Game 18 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_1 <-R key;
+     rootBlock: key <- r_1;
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     k0: key <- (x_O_4: tag <- firstTag; r_4 <-R key; r_4);
+     c1: key <- (x_O_5: tag <- nextTag; r_5 <-R key; r_5);
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying expand
+  - Expand if/find/let
+yields
+
+Game 19 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_1 <-R key;
+     rootBlock: key <- r_1;
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     x_O_4: tag <- firstTag;
+     r_4 <-R key;
+     k0: key <- r_4;
+     x_O_5: tag <- nextTag;
+     r_5 <-R key;
+     c1: key <- r_5;
+     k1: key <- chainF(c1, firstTag);
+     c2: key <- chainF(c1, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, k0, zero), seal(second, ad2, k1, zero), c2, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, k0, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying remove assignments of findcond
+  - Remove assignments on rootBlock (definition removed, all usages removed)
+  - Remove assignments on x_O_4 (definition removed, all usages removed)
+  - Remove assignments on k0 (definition removed, all usages removed)
+  - Remove assignments on x_O_5 (definition removed, all usages removed)
+  - Remove assignments on c1 (definition removed, all usages removed)
+yields
+
+Game 20 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+ {16}r_1 <-R key;
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_5 <-R key;
+     k1: key <- chainF(r_5, firstTag);
+     c2: key <- chainF(r_5, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, r_4, zero), seal(second, ad2, k1, zero), c2, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, r_4, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying simplify
+  - Simplification pass
+    - Remove random number generation at 16
+yields
+
+Game 21 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_5 <-R key;
+     k1: key <- chainF(r_5, firstTag);
+     c2: key <- chainF(r_5, nextTag);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, r_4, zero), seal(second, ad2, k1, zero), c2, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, r_4, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying equivalence prf(chainF) [probability N * advPRF(time_5, 2)]
+  - Equivalence prf(chainF) with variables: r_5 -> k_1
+yields
+
+Game 22 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     k1: key <- (x_O_6: tag <- firstTag; {23}find [unique]  else r_6 <-R key; r_6);
+     c2: key <- (x_O_7: tag <- nextTag; {30}if defined(x_O_6, r_6) && {33}(x_O_7 = x_O_6) then r_6 else r_7 <-R key; r_7);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, r_4, zero), seal(second, ad2, k1, zero), c2, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, r_4, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying simplify (non-expanded game)
+  - Simplification pass
+    - Find at 23 removed (else branch kept if any)
+    - Replaced (x_O_7 = x_O_6) with false at 33
+    - Remove branch 1 in find at 30
+    - Find at 30 removed (else branch kept if any)
+yields
+
+Game 23 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     k1: key <- (x_O_6: tag <- firstTag; r_6 <-R key; r_6);
+     c2: key <- (x_O_7: tag <- nextTag; r_7 <-R key; r_7);
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, r_4, zero), seal(second, ad2, k1, zero), c2, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, r_4, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying expand
+  - Expand if/find/let
+yields
+
+Game 24 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     x_O_6: tag <- firstTag;
+     r_6 <-R key;
+     k1: key <- r_6;
+     x_O_7: tag <- nextTag;
+     r_7 <-R key;
+     c2: key <- r_7;
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, r_4, zero), seal(second, ad2, k1, zero), c2, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, r_4, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, k1, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying remove assignments of findcond
+  - Remove assignments on x_O_6 (definition removed, all usages removed)
+  - Remove assignments on k1 (definition removed, all usages removed)
+  - Remove assignments on x_O_7 (definition removed, all usages removed)
+  - Remove assignments on c2 (definition removed, all usages removed)
+yields
+
+Game 25 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_6 <-R key;
+     r_7 <-R key;
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, r_4, zero), seal(second, ad2, r_6, zero), r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, r_4, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = openPacket(y, ad2, r_6, zero) in
+     event stored(ad2, w);
+     return()
+
+
+Applying equivalence int_ctxt(seal) [probability N * integrity(time_6, 1, 1) + Pr[event repeated_nonce_1 in game 26 with public variables content, second]]
+  - Equivalence int_ctxt(seal) with variables: r_6 -> k_1
+yields
+
+Game 26 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_6 <-R key;
+     r_7 <-R key;
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, r_4, zero), (x_1: payload <- second; d: context <- ad2; n: nonce <- zero; {59}find  else r_8: packet <- seal(x_1, d, r_6, n); r_8), r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, r_4, zero) in
+     event stored(ad, v_3);
+     let some(w: payload) = (y_1: packet <- y; c_d: context <- ad2; c_n: nonce <- zero; if defined(x_1, d, n, r_8) && (r_8 = y_1) && (d = c_d) && (n = c_n) then some(x_1) else bottom) in
+     event stored(ad2, w);
+     return()
+
+
+Applying simplify (non-expanded game)
+  - Simplification pass
+    - Find at 59 removed (else branch kept if any)
+yields
+
+Game 27 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_6 <-R key;
+     r_7 <-R key;
+     event sent(ad, content);
+     event sent(ad2, second);
+     return(peer, ct, seal(content, ad, r_4, zero), (x_1: payload <- second; d: context <- ad2; n: nonce <- zero; r_8: packet <- seal(x_1, d, r_6, n); r_8), r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, r_4, zero) in
+     event stored(ad, v_3);
+ {93}let some(w: payload) = (y_1: packet <- y; c_d: context <- ad2; c_n: nonce <- zero; if defined(x_1, d, n, r_8) && (r_8 = y_1) && (d = c_d) && (n = c_n) then some(x_1) else bottom) in
+     event stored(ad2, w);
+     return()
+
+
+Applying expand
+  - Expand if/find/let
+    - Remove let at 93
+    - Simplify pattern some(w: payload) (tuple expanded) at 93
+yields
+
+Game 28 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_6 <-R key;
+     r_7 <-R key;
+     event sent(ad, content);
+     event sent(ad2, second);
+     x_1: payload <- second;
+     d: context <- ad2;
+     n: nonce <- zero;
+     r_8: packet <- seal(x_1, d, r_6, n);
+     return(peer, ct, seal(content, ad, r_4, zero), r_8, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, r_4, zero) in
+     event stored(ad, v_3);
+     y_1: packet <- y;
+     c_d: context <- ad2;
+     c_n: nonce <- zero;
+     if defined(x_1, d, n, r_8) && (r_8 = y_1) && (d = c_d) && (n = c_n) then
+     w: payload <- x_1;
+     event stored(ad2, w);
+     return()
+
+
+Applying remove assignments of findcond
+  - Remove assignments on x_1 (definition removed, all usages removed)
+  - Remove assignments on d (definition removed, all usages removed)
+  - Remove assignments on y_1 (definition removed, all usages removed)
+  - Remove assignments on c_d (definition removed, all usages removed)
+  - Remove assignments on w (definition removed, all usages removed)
+yields
+
+Game 29 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_6 <-R key;
+     r_7 <-R key;
+     event sent(ad, content);
+     event sent(ad2, second);
+     n: nonce <- zero;
+     r_8: packet <- seal(second, ad2, r_6, n);
+     return(peer, ct, seal(content, ad, r_4, zero), r_8, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, r_4, zero) in
+     event stored(ad, v_3);
+     c_n: nonce <- zero;
+ {89}if defined(n, r_8) && {92}((r_8 = y) && (ad2 = ad2) && (n = c_n)) then
+     event stored(ad2, second);
+     return()
+
+
+Applying simplify
+  - Simplification pass
+    - Transformed find at 89 into a test
+    - Replaced ((r_8 = y) && (ad2 = ad2) && (n = c_n)) with (r_8 = y) at 92
+yields
+
+Game 30 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_6 <-R key;
+     r_7 <-R key;
+     event sent(ad, content);
+     event sent(ad2, second);
+     n: nonce <- zero;
+     r_8: packet <- seal(second, ad2, r_6, n);
+     return(peer, ct, seal(content, ad, r_4, zero), r_8, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, r_4, zero) in
+     event stored(ad, v_3);
+     c_n: nonce <- zero;
+     if r_8 = y then
+     event stored(ad2, second);
+     return()
+
+
+Applying move all binders
+  - Move assignment to c_n
+yields
+
+Game 31 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_6 <-R key;
+     r_7 <-R key;
+     event sent(ad, content);
+     event sent(ad2, second);
+     n: nonce <- zero;
+     r_8: packet <- seal(second, ad2, r_6, n);
+     return(peer, ct, seal(content, ad, r_4, zero), r_8, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = openPacket(x, ad, r_4, zero) in
+     event stored(ad, v_3);
+     if r_8 = y then
+     event stored(ad2, second);
+     return()
+
+
+Proved event(repeated_nonce_1) ==> false with public variables content, second in game 31
+
+Applying equivalence int_ctxt(seal) [probability N * integrity(time_7, 1, 1) + Pr[event repeated_nonce_2 in game 32 with public variables content, second]]
+  - Equivalence int_ctxt(seal) with variables: r_4 -> k_1
+yields
+
+Game 32 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_6 <-R key;
+     r_7 <-R key;
+     event sent(ad, content);
+     event sent(ad2, second);
+     n: nonce <- zero;
+     r_8: packet <- seal(second, ad2, r_6, n);
+     return(peer, ct, (x_2: payload <- content; d_1: context <- ad; n_1: nonce <- zero; {63}find  else r_9: packet <- seal(x_2, d_1, r_4, n_1); r_9), r_8, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     let some(v_3: payload) = (y_2: packet <- x; c_d_1: context <- ad; c_n_1: nonce <- zero; if defined(x_2, d_1, n_1, r_9) && (r_9 = y_2) && (d_1 = c_d_1) && (n_1 = c_n_1) then some(x_2) else bottom) in
+     event stored(ad, v_3);
+     if r_8 = y then
+     event stored(ad2, second);
+     return()
+
+
+Applying simplify (non-expanded game)
+  - Simplification pass
+    - Find at 63 removed (else branch kept if any)
+yields
+
+Game 33 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_6 <-R key;
+     r_7 <-R key;
+     event sent(ad, content);
+     event sent(ad2, second);
+     n: nonce <- zero;
+     r_8: packet <- seal(second, ad2, r_6, n);
+     return(peer, ct, (x_2: payload <- content; d_1: context <- ad; n_1: nonce <- zero; r_9: packet <- seal(x_2, d_1, r_4, n_1); r_9), r_8, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+ {82}let some(v_3: payload) = (y_2: packet <- x; c_d_1: context <- ad; c_n_1: nonce <- zero; if defined(x_2, d_1, n_1, r_9) && (r_9 = y_2) && (d_1 = c_d_1) && (n_1 = c_n_1) then some(x_2) else bottom) in
+     event stored(ad, v_3);
+     if r_8 = y then
+     event stored(ad2, second);
+     return()
+
+
+Applying expand
+  - Expand if/find/let
+    - Remove let at 82
+    - Simplify pattern some(v_3: payload) (tuple expanded) at 82
+yields
+
+Game 34 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_6 <-R key;
+     r_7 <-R key;
+     event sent(ad, content);
+     event sent(ad2, second);
+     n: nonce <- zero;
+     r_8: packet <- seal(second, ad2, r_6, n);
+     x_2: payload <- content;
+     d_1: context <- ad;
+     n_1: nonce <- zero;
+     r_9: packet <- seal(x_2, d_1, r_4, n_1);
+     return(peer, ct, r_9, r_8, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     y_2: packet <- x;
+     c_d_1: context <- ad;
+     c_n_1: nonce <- zero;
+     if defined(x_2, d_1, n_1, r_9) && (r_9 = y_2) && (d_1 = c_d_1) && (n_1 = c_n_1) then
+     v_3: payload <- x_2;
+     event stored(ad, v_3);
+     if r_8 = y then
+     event stored(ad2, second);
+     return()
+
+
+Applying remove assignments of findcond
+  - Remove assignments on x_2 (definition removed, all usages removed)
+  - Remove assignments on d_1 (definition removed, all usages removed)
+  - Remove assignments on y_2 (definition removed, all usages removed)
+  - Remove assignments on c_d_1 (definition removed, all usages removed)
+  - Remove assignments on v_3 (definition removed, all usages removed)
+yields
+
+Game 35 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_6 <-R key;
+     r_7 <-R key;
+     event sent(ad, content);
+     event sent(ad2, second);
+     n: nonce <- zero;
+     r_8: packet <- seal(second, ad2, r_6, n);
+     n_1: nonce <- zero;
+     r_9: packet <- seal(content, ad, r_4, n_1);
+     return(peer, ct, r_9, r_8, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     c_n_1: nonce <- zero;
+ {78}if defined(n_1, r_9) && {81}((r_9 = x) && (ad = ad) && (n_1 = c_n_1)) then
+     event stored(ad, content);
+     if r_8 = y then
+     event stored(ad2, second);
+     return()
+
+
+Applying simplify
+  - Simplification pass
+    - Transformed find at 78 into a test
+    - Replaced ((r_9 = x) && (ad = ad) && (n_1 = c_n_1)) with (r_9 = x) at 81
+yields
+
+Game 36 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_6 <-R key;
+     r_7 <-R key;
+     event sent(ad, content);
+     event sent(ad2, second);
+     n: nonce <- zero;
+     r_8: packet <- seal(second, ad2, r_6, n);
+     n_1: nonce <- zero;
+     r_9: packet <- seal(content, ad, r_4, n_1);
+     return(peer, ct, r_9, r_8, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     c_n_1: nonce <- zero;
+     if r_9 = x then
+     event stored(ad, content);
+     if r_8 = y then
+     event stored(ad2, second);
+     return()
+
+
+Applying move all binders
+  - Move assignment to c_n_1
+yields
+
+Game 37 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_6 <-R key;
+     r_7 <-R key;
+     event sent(ad, content);
+     event sent(ad2, second);
+     n: nonce <- zero;
+     r_8: packet <- seal(second, ad2, r_6, n);
+     n_1: nonce <- zero;
+     r_9: packet <- seal(content, ad, r_4, n_1);
+     return(peer, ct, r_9, r_8, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     if r_9 = x then
+     event stored(ad, content);
+     if r_8 = y then
+     event stored(ad2, second);
+     return()
+
+
+Proved event(repeated_nonce_2) ==> false with public variables content, second in game 37
+Proved forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m)) in game 37
+
+Applying equivalence ind_cpa(seal) [probability N * privacy(time_8, 1) + Pr[event repeated_nonce_3 in game 38 with public variables content, second]]
+  - Equivalence ind_cpa(seal) with variables: r_6 -> k_1
+yields
+
+Game 38 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_11 <-R key;
+     r_7 <-R key;
+     event sent(ad, content);
+     event sent(ad2, second);
+     n: nonce <- zero;
+     r_8: packet <- (x_3: payload <- second; d_2: context <- ad2; n_2: nonce <- n; {50}find  else r_10: packet <- enc'(mask(x_3), d_2, r_11, n_2); r_10);
+     n_1: nonce <- zero;
+     r_9: packet <- seal(content, ad, r_4, n_1);
+     return(peer, ct, r_9, r_8, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     if r_9 = x then
+     event stored(ad, content);
+     if r_8 = y then
+     event stored(ad2, second);
+     return()
+
+
+Applying simplify (non-expanded game)
+  - Simplification pass
+    - Find at 50 removed (else branch kept if any)
+yields
+
+Game 39 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_11 <-R key;
+     r_7 <-R key;
+     event sent(ad, content);
+     event sent(ad2, second);
+     n: nonce <- zero;
+     r_8: packet <- (x_3: payload <- second; d_2: context <- ad2; n_2: nonce <- n; r_10: packet <- enc'(mask(x_3), d_2, r_11, n_2); r_10);
+     n_1: nonce <- zero;
+     r_9: packet <- seal(content, ad, r_4, n_1);
+     return(peer, ct, r_9, r_8, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     if r_9 = x then
+     event stored(ad, content);
+     if r_8 = y then
+     event stored(ad2, second);
+     return()
+
+
+Applying expand
+  - Expand if/find/let
+yields
+
+Game 40 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_11 <-R key;
+     r_7 <-R key;
+     n: nonce <- zero;
+     x_3: payload <- second;
+     d_2: context <- ad2;
+     n_2: nonce <- n;
+     r_10: packet <- enc'(mask(x_3), d_2, r_11, n_2);
+     r_8: packet <- r_10;
+     n_1: nonce <- zero;
+     r_9: packet <- seal(content, ad, r_4, n_1);
+     return(peer, ct, r_9, r_8, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     if r_9 = x then
+     if r_8 = y then
+     return()
+
+
+Applying remove assignments of findcond
+  - Remove assignments on x_3 (definition removed, all usages removed)
+  - Remove assignments on d_2 (definition removed, all usages removed)
+  - Remove assignments on n_2 (definition removed, all usages removed)
+  - Remove assignments on r_8 (definition removed, all usages removed)
+yields
+
+Game 41 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_11 <-R key;
+     r_7 <-R key;
+     n: nonce <- zero;
+     r_10: packet <- {25}enc'(mask(second), ad2, r_11, n);
+     n_1: nonce <- zero;
+     r_9: packet <- seal(content, ad, r_4, n_1);
+     return(peer, ct, r_9, r_10, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     if r_9 = x then
+     if r_10 = y then
+     return()
+
+
+Applying simplify
+  - Simplification pass
+    - Replaced enc'(mask(second), ad2, r_11, n) with enc'(zeroBlock, ad2, r_11, n) at 25
+yields
+
+Game 42 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_4 <-R key;
+     r_11 <-R key;
+     r_7 <-R key;
+     n: nonce <- zero;
+     r_10: packet <- enc'(zeroBlock, ad2, r_11, n);
+     n_1: nonce <- zero;
+     r_9: packet <- seal(content, ad, r_4, n_1);
+     return(peer, ct, r_9, r_10, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     if r_9 = x then
+     if r_10 = y then
+     return()
+
+
+Proved event(repeated_nonce_3) ==> false with public variables content, second in game 42
+Proved secrecy of second in game 42
+
+Applying equivalence ind_cpa(seal) [probability N * privacy(time_9, 1) + Pr[event repeated_nonce_4 in game 43 with public variables content]]
+  - Equivalence ind_cpa(seal) with variables: r_4 -> k_1
+yields
+
+Game 43 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_13 <-R key;
+     r_11 <-R key;
+     r_7 <-R key;
+     n: nonce <- zero;
+     r_10: packet <- enc'(zeroBlock, ad2, r_11, n);
+     n_1: nonce <- zero;
+     r_9: packet <- (x_4: payload <- content; d_3: context <- ad; n_3: nonce <- n_1; {45}find  else r_12: packet <- enc'(mask(x_4), d_3, r_13, n_3); r_12);
+     return(peer, ct, r_9, r_10, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     if r_9 = x then
+     if r_10 = y then
+     return()
+
+
+Applying simplify (non-expanded game)
+  - Simplification pass
+    - Find at 45 removed (else branch kept if any)
+yields
+
+Game 44 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_13 <-R key;
+     r_11 <-R key;
+     r_7 <-R key;
+     n: nonce <- zero;
+     r_10: packet <- enc'(zeroBlock, ad2, r_11, n);
+     n_1: nonce <- zero;
+     r_9: packet <- (x_4: payload <- content; d_3: context <- ad; n_3: nonce <- n_1; r_12: packet <- enc'(mask(x_4), d_3, r_13, n_3); r_12);
+     return(peer, ct, r_9, r_10, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     if r_9 = x then
+     if r_10 = y then
+     return()
+
+
+Applying expand
+  - Expand if/find/let
+yields
+
+Game 45 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     second <-R payload;
+     r_13 <-R key;
+     r_11 <-R key;
+     r_7 <-R key;
+     n: nonce <- zero;
+     r_10: packet <- enc'(zeroBlock, ad2, r_11, n);
+     n_1: nonce <- zero;
+     x_4: payload <- content;
+     d_3: context <- ad;
+     n_3: nonce <- n_1;
+     r_12: packet <- enc'(mask(x_4), d_3, r_13, n_3);
+     r_9: packet <- r_12;
+     return(peer, ct, r_9, r_10, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     if r_9 = x then
+     if r_10 = y then
+     return()
+
+
+Applying remove assignments of findcond
+  - Remove assignments on x_4 (definition removed, all usages removed)
+  - Remove assignments on d_3 (definition removed, all usages removed)
+  - Remove assignments on n_3 (definition removed, all usages removed)
+  - Remove assignments on r_9 (definition removed, all usages removed)
+yields
+
+Game 46 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+ {18}second <-R payload;
+     r_13 <-R key;
+     r_11 <-R key;
+     r_7 <-R key;
+     n: nonce <- zero;
+     r_10: packet <- enc'(zeroBlock, ad2, r_11, n);
+     n_1: nonce <- zero;
+     r_12: packet <- {36}enc'(mask(content), ad, r_13, n_1);
+     return(peer, ct, r_12, r_10, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     if r_12 = x then
+     if r_10 = y then
+     return()
+
+
+Applying simplify
+  - Simplification pass
+    - Replaced enc'(mask(content), ad, r_13, n_1) with enc'(zeroBlock, ad, r_13, n_1) at 36
+    - Remove random number generation at 18
+yields
+
+Game 47 is
+     foreach i <= N do
+     start(ad: context, ad2: context, old: salt) :=
+     seed0_1 <-R seed;
+     peer: pub <- pkgen2(seed0_1);
+     kseed_1 <-R encapseed;
+     ct: capsule <- 2-proj-both(encap_r2(peer, kseed_1));
+     r_3 <-R key;
+     content <-R payload;
+     r_13 <-R key;
+     r_11 <-R key;
+     r_7 <-R key;
+     n: nonce <- zero;
+     r_10: packet <- enc'(zeroBlock, ad2, r_11, n);
+     n_1: nonce <- zero;
+     r_12: packet <- enc'(zeroBlock, ad, r_13, n_1);
+     return(peer, ct, r_12, r_10, r_7, r_3);
+     deliver(x: packet, y: packet) :=
+     if r_12 = x then
+     if r_10 = y then
+     return()
+
+
+Proved event(repeated_nonce_4) ==> false with public variables content in game 47
+Proved secrecy of content in game 47
+Adv[Game 1: forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m))] <= N * advPRF(time_5, 2) + N * advPRF(time_4, 2) + N * advPRF(time_3, 3) + N * extractAdv(time_2, 1) + N^2 * pkey + adv(time_1, N, N) + Adv[Game 25: forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m))]
+Adv[Game 25: forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m))] <= N * integrity(time_6, 1, 1) + Adv[Game 26: forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m)), repeated_nonce_1]
+Adv[Game 26: forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m)), repeated_nonce_1] <= Pr[Game 31: repeated_nonce_1] + Adv[Game 31: forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m))]
+Pr[Game 31: repeated_nonce_1] <= 0
+Adv[Game 31: forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m))] <= N * integrity(time_7, 1, 1) + Adv[Game 32: forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m)), repeated_nonce_2]
+Adv[Game 32: forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m)), repeated_nonce_2] <= Pr[Game 37: repeated_nonce_2] + Adv[Game 37: forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m))]
+Pr[Game 37: repeated_nonce_2] <= 0
+Adv[Game 37: forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m))] <= 0
+RESULT Proved forall m: payload, a: context; inj-event(stored(a, m)) ==> inj-event(sent(a, m)) up to probability N * advPRF(time_5, 2) + N * advPRF(time_4, 2) + N * advPRF(time_3, 3) + N * extractAdv(time_2, 1) + N^2 * pkey + adv(time_1, N, N) + N * integrity(time_6, 1, 1) + N * integrity(time_7, 1, 1)
+Adv[Game 1: secrecy of rootBlock] <= 2 * N * advPRF(time_3, 3) + 2 * N * extractAdv(time_2, 1) + 2 * N^2 * pkey + 2 * adv(time_1, N, N) + Adv[Game 16: secrecy of rootBlock]
+Adv[Game 16: secrecy of rootBlock] <= 0
+RESULT Proved secrecy of rootBlock up to probability 2 * N * advPRF(time_3, 3) + 2 * N * extractAdv(time_2, 1) + 2 * N^2 * pkey + 2 * adv(time_1, N, N)
+Adv[Game 1: secrecy of second] <= 2 * N * advPRF(time_5, 2) + 2 * N * advPRF(time_4, 2) + 2 * N * advPRF(time_3, 3) + 2 * N * extractAdv(time_2, 1) + 2 * N^2 * pkey + 2 * adv(time_1, N, N) + Adv[Game 25: secrecy of second]
+Adv[Game 25: secrecy of second] <= 2 * N * integrity(time_6, 1, 1) + Adv[Game 26: secrecy of second, repeated_nonce_1]
+Adv[Game 26: secrecy of second, repeated_nonce_1] <= Pr[Game 31: repeated_nonce_1] + Adv[Game 31: secrecy of second]
+Pr[Game 31: repeated_nonce_1] <= 0
+Adv[Game 31: secrecy of second] <= 2 * N * integrity(time_7, 1, 1) + Adv[Game 32: secrecy of second, repeated_nonce_2]
+Adv[Game 32: secrecy of second, repeated_nonce_2] <= Pr[Game 37: repeated_nonce_2] + Adv[Game 37: secrecy of second]
+Pr[Game 37: repeated_nonce_2] <= 0
+Adv[Game 37: secrecy of second] <= 2 * N * privacy(time_8, 1) + Adv[Game 38: secrecy of second, repeated_nonce_3]
+Adv[Game 38: secrecy of second, repeated_nonce_3] <= Pr[Game 42: repeated_nonce_3] + Adv[Game 42: secrecy of second]
+Pr[Game 42: repeated_nonce_3] <= 0
+Adv[Game 42: secrecy of second] <= 0
+RESULT Proved secrecy of second up to probability 2 * N * advPRF(time_5, 2) + 2 * N * advPRF(time_4, 2) + 2 * N * advPRF(time_3, 3) + 2 * N * extractAdv(time_2, 1) + 2 * N^2 * pkey + 2 * adv(time_1, N, N) + 2 * N * integrity(time_6, 1, 1) + 2 * N * integrity(time_7, 1, 1) + 2 * N * privacy(time_8, 1)
+Adv[Game 1: secrecy of content] <= 2 * N * advPRF(time_5, 2) + 2 * N * advPRF(time_4, 2) + 2 * N * advPRF(time_3, 3) + 2 * N * extractAdv(time_2, 1) + 2 * N^2 * pkey + 2 * adv(time_1, N, N) + Adv[Game 25: secrecy of content]
+Adv[Game 25: secrecy of content] <= 2 * N * integrity(time_6, 1, 1) + Adv[Game 26: secrecy of content, repeated_nonce_1]
+Adv[Game 26: secrecy of content, repeated_nonce_1] <= Pr[Game 31: repeated_nonce_1] + Adv[Game 31: secrecy of content]
+Pr[Game 31: repeated_nonce_1] <= 0
+Adv[Game 31: secrecy of content] <= 2 * N * integrity(time_7, 1, 1) + Adv[Game 32: secrecy of content, repeated_nonce_2]
+Adv[Game 32: secrecy of content, repeated_nonce_2] <= Pr[Game 37: repeated_nonce_2] + Adv[Game 37: secrecy of content]
+Pr[Game 37: repeated_nonce_2] <= 0
+Adv[Game 37: secrecy of content] <= 2 * N * privacy(time_8, 1) + Adv[Game 38: secrecy of content, repeated_nonce_3]
+Adv[Game 38: secrecy of content, repeated_nonce_3] <= Pr[Game 42: repeated_nonce_3] + Adv[Game 42: secrecy of content]
+Pr[Game 42: repeated_nonce_3] <= 0
+Adv[Game 42: secrecy of content] <= 2 * N * privacy(time_9, 1) + Adv[Game 43: secrecy of content, repeated_nonce_4]
+Adv[Game 43: secrecy of content, repeated_nonce_4] <= Pr[Game 47: repeated_nonce_4] + Adv[Game 47: secrecy of content]
+Pr[Game 47: repeated_nonce_4] <= 0
+Adv[Game 47: secrecy of content] <= 0
+RESULT Proved secrecy of content up to probability 2 * N * advPRF(time_5, 2) + 2 * N * advPRF(time_4, 2) + 2 * N * advPRF(time_3, 3) + 2 * N * extractAdv(time_2, 1) + 2 * N^2 * pkey + 2 * adv(time_1, N, N) + 2 * N * integrity(time_6, 1, 1) + 2 * N * integrity(time_7, 1, 1) + 2 * N * privacy(time_8, 1) + 2 * N * privacy(time_9, 1)
+RESULT time_1 = time + time(context for game 3) = N * time(2-proj-both) + N * time(1-proj-both) + N * time(turnInfo) + N * time(extractByInput) + N * time(block1) + N * time(block2) + N * time(block3) + 7 * N * time(chainF) + 2 * N * time(seal) + 2 * N * time(openPacket) + 2 * N * time(let some) + 4 * N * time(([1,N])) + time
+RESULT time_2 = N * time(pk) + N * time(2-proj-both) + N * time(encap_r) + N * time(turnInfo) + N * time(block1) + N * time(block2) + N * time(block3) + 7 * N * time(chainF) + 2 * N * time(seal) + 2 * N * time(openPacket) + 2 * N * time(let some) + 4 * N * time(([1,N])) + time + (N - 1) * time(extractByInput)
+RESULT time_3 = N * time(pk) + N * time(2-proj-both) + N * time(encap_r) + N * time(turnInfo) + N * time(block1) + N * time(block2) + N * time(block3) + 2 * N * time(seal) + 2 * N * time(openPacket) + 2 * N * time(let some) + 4 * N * time(([1,N])) + time + (7 * N - 3) * time(chainF)
+RESULT time_4 = N * time(pk) + N * time(2-proj-both) + N * time(encap_r) + 2 * N * time(seal) + 2 * N * time(openPacket) + 2 * N * time(let some) + 4 * N * time(([1,N])) + time + (4 * N - 2) * time(chainF)
+RESULT time_5 = N * time(pk) + N * time(2-proj-both) + N * time(encap_r) + 2 * N * time(seal) + 2 * N * time(openPacket) + 2 * N * time(let some) + 4 * N * time(([1,N])) + time + (2 * N - 2) * time(chainF)
+RESULT time_6 = N * time(pk) + N * time(2-proj-both) + N * time(encap_r) + 2 * N * time(let some) + 4 * N * time(([1,N])) + time + (2 * N - 1) * time(seal) + (2 * N - 1) * time(openPacket)
+RESULT time_7 = N * time(pk) + N * time(2-proj-both) + N * time(encap_r) + N * time(let some) + 4 * N * time(([1,N])) + time + (2 * N - 1) * time(seal) + (N - 1) * time(openPacket)
+RESULT time_8 = N * time(pk) + N * time(2-proj-both) + N * time(encap_r) + N * time(seal) + 4 * N * time(([1,N])) + time + (N - 1) * max(time(seal), time(mask) + time(seal))
+RESULT time_9 = N * time(pk) + N * time(2-proj-both) + N * time(encap_r) + N * time(seal) + time + (N - 1) * max(time(seal), time(mask) + time(seal))
+All queries proved.
